@@ -129,7 +129,8 @@ void main() {
     ctx.scale(dpr, dpr);
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-    ctx.fillStyle = cs.color;
+    // Color del h1 (el span se vuelve transparente cuando la malla está activa)
+    ctx.fillStyle = getComputedStyle(span.parentElement).color;
     ctx.textBaseline = 'alphabetic';
     const mt = ctx.measureText(span.textContent);
     const asc = mt.fontBoundingBoxAscent ?? size * 0.8, desc = mt.fontBoundingBoxDescent ?? size * 0.2;
