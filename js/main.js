@@ -25,6 +25,9 @@ function fitName() {
     const nameH = name.getBoundingClientRect().height;
     tag.style.fontSize = `${((20 * nameH * 0.96) / tagLen).toFixed(2)}px`;
   }
+
+  // Recoloca la malla de «Milagros» (js/mesh-name.js) con el nuevo tamaño
+  if (window.meshName) window.meshName.layout();
 }
 fitName();
 window.addEventListener('resize', fitName);
@@ -49,12 +52,12 @@ if (canvas) {
   const ctx = canvas.getContext('2d');
   const SPACING = 11;     // distancia entre puntos (px)
   const DOT = 1.3;        // radio del punto en reposo (px)
-  const GROW = 1.4;       // cuánto crece un punto junto al puntero (px)
-  const RADIUS = 190;     // alcance del imán (px)
-  const PULL = 0.55;      // fuerza del imán (0–1)
+  const GROW = 1;       // cuánto crece un punto junto al puntero (px)
+  const RADIUS = 150;     // alcance del imán (px)
+  const PULL = 0.4;      // fuerza del imán (0–1)
   const STIFF = 0.12;     // rigidez del muelle que los devuelve
   const DAMP = 0.8;       // amortiguación (menos = más rebote)
-  const NEAR = 'rgba(126,20,36,.55)'; // color de los puntos atraídos
+  const NEAR = 'rgba(126,20,36,.4)'; // color de los puntos atraídos
   const COLOR = getComputedStyle(document.documentElement).getPropertyValue('--dot').trim() || 'rgba(126,20,36,.13)';
 
   let W = 0, H = 0, dpr = 1;
