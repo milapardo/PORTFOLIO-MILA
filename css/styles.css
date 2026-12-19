@@ -86,15 +86,6 @@ html, body {
 .br-mobile { display: none; }
 .hero__line--italic { font-style: italic; letter-spacing: -0.02em; }
 
-/* «Milagros» en malla elástica (js/mesh-name.js).
-   El texto real sigue ahí para buscadores y lectores de pantalla,
-   pero se vuelve transparente y se ve el canvas encima. */
-.hero__mesh {
-  position: absolute;
-  pointer-events: none;
-}
-.has-mesh .hero__line--italic { color: transparent; }
-
 /* Iconos de contacto */
 .hero__social {
   position: absolute;
@@ -122,7 +113,6 @@ html, body {
 /* ---------- Animación de entrada ---------- */
 
 .js .hero__line,
-.js .hero__mesh,
 .js .hero__tag,
 .js .hero__social a {
   opacity: 0;
@@ -132,7 +122,6 @@ html, body {
   animation: rise 1.1s cubic-bezier(.2,.75,.15,1) forwards;
 }
 .is-ready .hero__line:nth-child(2) { animation-delay: 0.15s; }
-.is-ready .hero__mesh { animation: fade-in-up 1.1s cubic-bezier(.2,.75,.15,1) forwards; }
 
 .is-ready .hero__tag {
   animation: fade-up 0.9s ease forwards 0.55s;
@@ -154,13 +143,9 @@ html, body {
   to   { opacity: 1; transform: rotate(180deg); }
 }
 @keyframes fade { to { opacity: 1; } }
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(0.25em); }
-  to   { opacity: 1; transform: none; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .js .hero__line, .js .hero__mesh, .js .hero__tag, .js .hero__social a { opacity: 1; animation: none !important; }
+  .js .hero__line, .js .hero__tag, .js .hero__social a { opacity: 1; animation: none !important; }
 }
 
 /* ---------- Móvil ---------- */

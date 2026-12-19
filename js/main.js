@@ -25,9 +25,6 @@ function fitName() {
     const nameH = name.getBoundingClientRect().height;
     tag.style.fontSize = `${((20 * nameH * 0.96) / tagLen).toFixed(2)}px`;
   }
-
-  // Recoloca la malla de «Milagros» (js/mesh-name.js) con el nuevo tamaño
-  if (window.meshName) window.meshName.layout();
 }
 fitName();
 window.addEventListener('resize', fitName);
