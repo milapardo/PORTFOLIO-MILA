@@ -13,7 +13,7 @@ disenos/          Prototipos de cada pantalla
 
 ## Pantallas
 
-1. **Portada**: nombre, «Graduada en Marketing» en vertical e iconos de contacto. Animación de entrada y trama de puntos que sigue al ratón.
+1. **Portada**: nombre, «Graduada en Marketing» en vertical e iconos de contacto. Animación de entrada y trama de puntos magnética: los puntos se acercan al puntero y vuelven a su sitio con un pequeño rebote.
 
 ## Ver la web en local
 

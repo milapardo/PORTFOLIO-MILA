@@ -37,15 +37,101 @@ if (document.fonts && document.fonts.ready) {
   window.addEventListener('load', start);
 }
 
-// La trama de puntos se desplaza suavemente siguiendo al ratón
-const dots = document.querySelector('.hero__dots');
+// ---------------------------------------------------------
+// Trama de puntos magnética
+// Los puntos cercanos al puntero se ven atraídos hacia él y,
+// cuando el puntero se aleja, vuelven a su sitio con un pequeño rebote.
+// ---------------------------------------------------------
+const canvas = document.querySelector('.hero__dots');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (dots && !reduce) {
-  window.addEventListener('pointermove', (e) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * -24;
-    const y = (e.clientY / window.innerHeight - 0.5) * -24;
-    dots.style.setProperty('--dx', `${x.toFixed(1)}px`);
-    dots.style.setProperty('--dy', `${y.toFixed(1)}px`);
+if (canvas) {
+  const ctx = canvas.getContext('2d');
+  const SPACING = 11;     // distancia entre puntos (px)
+  const DOT = 1.3;        // radio del punto (px)
+  const RADIUS = 130;     // alcance del imán (px)
+  const PULL = 0.42;      // fuerza del imán (0–1)
+  const STIFF = 0.14;     // rigidez del muelle que los devuelve
+  const DAMP = 0.78;      // amortiguación (menos = más rebote)
+  const COLOR = getComputedStyle(document.documentElement).getPropertyValue('--dot').trim() || 'rgba(126,20,36,.13)';
+
+  let W = 0, H = 0, dpr = 1;
+  let px, py, ox, oy, vx, vy, n = 0;               // posiciones, desplazamientos y velocidades
+  const pointer = { x: -9999, y: -9999, active: false };
+  let running = false;
+
+  function build() {
+    const rect = canvas.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cols = Math.ceil(W / SPACING) + 1, rows = Math.ceil(H / SPACING) + 1;
+    n = cols * rows;
+    px = new Float32Array(n); py = new Float32Array(n);
+    ox = new Float32Array(n); oy = new Float32Array(n);
+    vx = new Float32Array(n); vy = new Float32Array(n);
+    let i = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+      px[i] = c * SPACING + SPACING / 2;
+      py[i] = r * SPACING + SPACING / 2;
+    }
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = COLOR;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = px[i] + ox[i], y = py[i] + oy[i];
+      ctx.moveTo(x + DOT, y);
+      ctx.arc(x, y, DOT, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+
+  function step() {
+    let moving = false;
+    const R2 = RADIUS * RADIUS;
+    for (let i = 0; i < n; i++) {
+      let tx = 0, ty = 0;                           // desplazamiento objetivo
+      if (pointer.active) {
+        const dx = pointer.x - px[i], dy = pointer.y - py[i];
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2) {
+          const f = 1 - Math.sqrt(d2) / RADIUS;     // 1 en el centro, 0 en el borde
+          const k = PULL * f * f;                   // caída suave
+          tx = dx * k; ty = dy * k;
+        }
+      }
+      vx[i] = (vx[i] + (tx - ox[i]) * STIFF) * DAMP;
+      vy[i] = (vy[i] + (ty - oy[i]) * STIFF) * DAMP;
+      ox[i] += vx[i]; oy[i] += vy[i];
+      if (!moving && (Math.abs(vx[i]) > 0.02 || Math.abs(vy[i]) > 0.02 ||
+          Math.abs(ox[i] - tx) > 0.05 || Math.abs(oy[i] - ty) > 0.05)) moving = true;
+    }
+    draw();
+    if (moving || pointer.active) requestAnimationFrame(step);
+    else running = false;
+  }
+
+  function wake() {
+    if (!running && !reduce) { running = true; requestAnimationFrame(step); }
+  }
+
+  const hero = canvas.parentElement;
+  hero.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+    pointer.active = true; wake();
   });
+  hero.addEventListener('pointerleave', () => { pointer.active = false; wake(); });
+  hero.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { pointer.active = false; wake(); } });
+
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(build, 120); });
+  build();
 }
