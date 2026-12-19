@@ -48,11 +48,13 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (canvas) {
   const ctx = canvas.getContext('2d');
   const SPACING = 11;     // distancia entre puntos (px)
-  const DOT = 1.3;        // radio del punto (px)
-  const RADIUS = 130;     // alcance del imán (px)
-  const PULL = 0.42;      // fuerza del imán (0–1)
-  const STIFF = 0.14;     // rigidez del muelle que los devuelve
-  const DAMP = 0.78;      // amortiguación (menos = más rebote)
+  const DOT = 1.3;        // radio del punto en reposo (px)
+  const GROW = 1.4;       // cuánto crece un punto junto al puntero (px)
+  const RADIUS = 190;     // alcance del imán (px)
+  const PULL = 0.55;      // fuerza del imán (0–1)
+  const STIFF = 0.12;     // rigidez del muelle que los devuelve
+  const DAMP = 0.8;       // amortiguación (menos = más rebote)
+  const NEAR = 'rgba(126,20,36,.55)'; // color de los puntos atraídos
   const COLOR = getComputedStyle(document.documentElement).getPropertyValue('--dot').trim() || 'rgba(126,20,36,.13)';
 
   let W = 0, H = 0, dpr = 1;
@@ -83,14 +85,29 @@ if (canvas) {
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    // Puntos en reposo
     ctx.fillStyle = COLOR;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
+      if (Math.abs(ox[i]) + Math.abs(oy[i]) > 0.6) continue;
       const x = px[i] + ox[i], y = py[i] + oy[i];
       ctx.moveTo(x + DOT, y);
       ctx.arc(x, y, DOT, 0, Math.PI * 2);
     }
     ctx.fill();
+    // Puntos atraídos: más grandes y más oscuros cuanto más se han movido
+    ctx.fillStyle = NEAR;
+    for (let i = 0; i < n; i++) {
+      const m = Math.abs(ox[i]) + Math.abs(oy[i]);
+      if (m <= 0.6) continue;
+      const t = Math.min(m / 30, 1);
+      const x = px[i] + ox[i], y = py[i] + oy[i];
+      ctx.globalAlpha = 0.25 + 0.75 * t;
+      ctx.beginPath();
+      ctx.arc(x, y, DOT + GROW * t, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   function step() {
@@ -119,7 +136,7 @@ if (canvas) {
   }
 
   function wake() {
-    if (!running && !reduce) { running = true; requestAnimationFrame(step); }
+    if (!running) { running = true; requestAnimationFrame(step); }
   }
 
   const hero = canvas.parentElement;
