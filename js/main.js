@@ -255,7 +255,7 @@ if (canvas) {
       return { dx: b.x - a.x, dy: b.y - a.y };
     });
     const tagUp = tag ? -(offset(tag).y + tag.offsetHeight + 40) : 0;
-    let navDy = 0, navScale = window.innerWidth <= 600 ? 0.85 : 1.1;
+    let navDy = 0, navScale = 1;
     if (social) {
       const navTop = social.offsetTop, navH = social.offsetHeight;
       navDy = (ghostY + ghostH / 2 - (navH * navScale) / 2) - navTop;

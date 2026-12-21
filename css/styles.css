@@ -180,7 +180,7 @@ html, body {
   bottom: clamp(1rem, 2.8vh, 2rem);
   display: flex;
   align-items: center;
-  gap: clamp(0.9rem, 2vw, 1.8rem);
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
   transform-origin: 100% 0;
   z-index: 2;
 }
@@ -197,7 +197,7 @@ html, body {
 }
 .hero__social a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
-.hero__social svg { display: block; height: clamp(1.6rem, 2.7vw, 2.5rem); width: auto; }
+.hero__social svg { display: block; height: clamp(1.15rem, 1.9vw, 1.8rem); width: auto; }
 
 /* ---------- Animación de entrada ---------- */
 
