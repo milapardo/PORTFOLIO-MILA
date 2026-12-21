@@ -184,7 +184,7 @@ html, body {
 
 /* Rebote al pasar el puntero */
 @media (hover: hover) {
-  .folder:hover { animation: folder-bounce 0.5s ease-in-out; }
+  .folder:hover { animation: folder-bounce 0.85s ease-in-out; }
 }
 @keyframes folder-bounce {
   0%, 100% { transform: translateY(0); }
