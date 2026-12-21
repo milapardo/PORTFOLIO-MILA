@@ -3,7 +3,8 @@
    ========================================================= */
 
 :root {
-  --cream:  #F5F4DF;
+  --bg:     #FCFBF3;   /* fondo de todas las pantallas: casi blanco, con un toque amarillo */
+  --cream:  #F5F4DF;   /* crema para textos sobre carpetas */
   --wine:   #7E1424;
   --blue:   #3A5DBF;
   --lilac:  #E4E2F0;
@@ -20,7 +21,7 @@
 
 html, body {
   margin: 0;
-  background: var(--cream);
+  background: var(--bg);
   color: var(--wine);
   -webkit-font-smoothing: antialiased;
 }
