@@ -25,6 +25,9 @@ function fitName() {
     const nameH = name.getBoundingClientRect().height;
     tag.style.fontSize = `${((20 * nameH * 0.96) / tagLen).toFixed(2)}px`;
   }
+
+  // Las posiciones de la transición de scroll dependen del tamaño del nombre
+  if (window.scrollFx) window.scrollFx.measure();
 }
 fitName();
 window.addEventListener('resize', fitName);
@@ -204,4 +207,101 @@ if (canvas) {
     if (e.target.closest('a, button')) return;                // los iconos funcionan con normalidad
     type();
   });
+})();
+
+
+// ---------------------------------------------------------
+// Transición con el scroll: portada → carpetas
+//  1. «Graduada en Marketing» sube con el scroll hasta salir de la pantalla.
+//  2. El nombre se encoge hasta su sitio en la cabecera (arriba a la izquierda)
+//     y los iconos suben a la esquina superior derecha.
+//  3. Las carpetas entran desde abajo, una tras otra.
+// ---------------------------------------------------------
+(() => {
+  const scroller = document.querySelector('.scroller');
+  const stage = document.querySelector('.hero');
+  const nameEl = document.querySelector('.hero__name');
+  const tag = document.querySelector('.hero__tag');
+  const social = document.querySelector('.hero__social');
+  const ghost = document.querySelector('.topbar-ghost');
+  if (!scroller || !stage || !nameEl || !ghost) return;
+
+  // Palabras del nombre grande y su sitio final en la cabecera
+  const words = [document.querySelector('.hero__line--italic'), ...document.querySelectorAll('.hero__name .word')];
+  const targets = [...ghost.querySelectorAll('.g-word')];
+  const folders = [...document.querySelectorAll('.folder')];
+
+  // Tramos del recorrido (0 = arriba del todo, 1 = final)
+  const NAME_END = 0.28;                  // el nombre termina de encogerse
+  const FOLDER_START = 0.26, FOLDER_STEP = 0.17, FOLDER_LEN = 0.24;
+
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // Posición de un elemento dentro del escenario, sin contar transformaciones
+  const offset = (el) => {
+    let x = 0, y = 0;
+    while (el && el !== stage) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+    return { x, y };
+  };
+
+  let geo = null;
+
+  function measure() {
+    const scale = parseFloat(getComputedStyle(ghost).fontSize) / parseFloat(getComputedStyle(nameEl).fontSize);
+    const ghostY = offset(ghost).y, ghostH = ghost.offsetHeight;
+    const moves = words.map((w, i) => {
+      const a = offset(w), b = offset(targets[i]);
+      return { dx: b.x - a.x, dy: b.y - a.y };
+    });
+    const tagUp = tag ? -(offset(tag).y + tag.offsetHeight + 40) : 0;
+    let navDy = 0, navScale = window.innerWidth <= 600 ? 0.85 : 1.1;
+    if (social) {
+      const navTop = social.offsetTop, navH = social.offsetHeight;
+      navDy = (ghostY + ghostH / 2 - (navH * navScale) / 2) - navTop;
+    }
+    geo = { scale, moves, tagUp, navDy, navScale };
+    update();
+  }
+
+  function update() {
+    if (!geo) return;
+    const total = scroller.offsetHeight - stage.offsetHeight;
+    const p = clamp01(-scroller.getBoundingClientRect().top / Math.max(1, total));
+
+    // 1. Texto vertical: sube al ritmo del scroll
+    if (tag) tag.style.translate = `0 ${(geo.tagUp * clamp01(p / NAME_END)).toFixed(1)}px`;
+
+    // 2. Nombre e iconos
+    const a = ease(clamp01(p / NAME_END));
+    const sc = 1 + (geo.scale - 1) * a;
+    words.forEach((w, i) => {
+      w.style.translate = `${(geo.moves[i].dx * a).toFixed(1)}px ${(geo.moves[i].dy * a).toFixed(1)}px`;
+      w.style.scale = sc.toFixed(4);
+    });
+    nameEl.style.setProperty('--sa', (1 - a).toFixed(3));   // la sombra se va apagando
+    if (social) {
+      social.style.translate = `0 ${(geo.navDy * a).toFixed(1)}px`;
+      social.style.scale = (1 + (geo.navScale - 1) * a).toFixed(4);
+    }
+
+    // 3. Carpetas, una tras otra
+    folders.forEach((f, i) => {
+      const t = ease(clamp01((p - (FOLDER_START + i * FOLDER_STEP)) / FOLDER_LEN));
+      f.style.translate = `0 ${((1 - t) * 100).toFixed(2)}%`;
+    });
+  }
+
+  // Al acabar la animación de entrada se quita, para que no recorte el nombre al moverse
+  document.querySelectorAll('.hero__line').forEach((l) => {
+    l.addEventListener('animationend', () => l.classList.add('is-in'));
+  });
+
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); }
+  }, { passive: true });
+
+  window.scrollFx = { measure };
+  measure();
 })();

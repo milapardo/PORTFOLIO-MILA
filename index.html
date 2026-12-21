@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Milagros Pardo Ravena — Portfolio</title>
-  <meta name="claude:search" content="Portada de un portfolio personal de marketing con un gran nombre en tipografía serif granate sobre fondo crema. El fondo es una trama de puntos que se acercan al puntero como atraídos por un imán. Incluye iconos de email, Instagram y LinkedIn. Es una web de presentación personal tipo landing.">
+  <meta name="claude:search" content="Portfolio personal de marketing con un gran nombre en tipografía serif granate sobre fondo crema con trama de puntos magnética. Al hacer scroll, el nombre se encoge hasta la cabecera y entran, una tras otra, carpetas de colores con pestaña que dan paso a las secciones y proyectos. Incluye iconos de email, Instagram y LinkedIn.">
   <meta name="description" content="Portfolio de Milagros Pardo Ravena, graduada en Marketing.">
 
   <!-- Tipografías (Fontsource vía jsDelivr) -->
@@ -16,17 +16,40 @@
 </head>
 <body>
 
-  <!-- PANTALLA 1 · Portada -->
-  <main class="hero" id="inicio">
+  <!-- PANTALLAS 1 y 2 · Portada → carpetas
+       .scroller da el recorrido de scroll; .hero se queda fija (sticky)
+       y lo que hay dentro se anima según cuánto se ha bajado (js/main.js) -->
+  <main class="scroller" id="inicio">
+  <div class="hero">
     <canvas class="hero__dots" aria-hidden="true"></canvas>
 
     <div class="hero__content">
       <p class="hero__tag">Graduada en Marketing</p>
       <h1 class="hero__name">
         <span class="hero__line hero__line--italic">Milagros</span>
-        <span class="hero__line">Pardo<br class="br-mobile"> Ravena</span>
+        <span class="hero__line"><span class="word">Pardo</span><br class="br-mobile"> <span class="word">Ravena</span></span>
       </h1>
     </div>
+
+    <!-- Posición final del nombre en la cabecera (invisible: solo sirve de referencia) -->
+    <div class="topbar-ghost" aria-hidden="true"><span class="g-word g-italic">Milagros</span> <span class="g-word">Pardo</span> <span class="g-word">Ravena</span></div>
+
+    <!-- PANTALLA 2 · Carpetas (entran una tras otra al hacer scroll) -->
+    <nav class="folders" aria-label="Secciones">
+      <!-- TODO: enlazar cada carpeta a su sección -->
+      <a class="folder" href="#about-me" style="--c: var(--folder-blue); --t: var(--cream); --x: 65.25vw; --y: 41.8%;">
+        <span class="folder__label">ABOUT ME</span>
+      </a>
+      <a class="folder" href="#tres-jolie" style="--c: #F2F0DC; --t: var(--folder-blue); --x: 52.9vw;  --y: 50.4%;">
+        <span class="folder__label">Très Jolie</span>
+      </a>
+      <a class="folder" href="#streetxo" style="--c: var(--wine);  --t: var(--cream); --x: 76.4vw;  --y: 58.9%;">
+        <span class="folder__label">STREET<i>XO</i></span>
+      </a>
+      <a class="folder" href="#whisky-dyc" style="--c: var(--lilac); --t: var(--wine);  --x: 46.1vw;  --y: 67.5%;">
+        <span class="folder__label">Whisky DYC</span>
+      </a>
+    </nav>
 
     <nav class="hero__social" aria-label="Contacto y redes">
       <!-- TODO: poner el email real -->
@@ -54,6 +77,7 @@
         </svg>
       </a>
     </nav>
+  </div>
   </main>
 
   <script src="js/main.js"></script>

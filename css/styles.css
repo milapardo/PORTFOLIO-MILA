@@ -6,6 +6,8 @@
   --cream:  #F5F4DF;
   --wine:   #7E1424;
   --blue:   #3A5DBF;
+  --lilac:  #E4E2F0;
+  --folder-blue: #2C59A8;
   --dot:    rgba(126, 20, 36, 0.2);
 
   --serif: "Instrument Serif", "Times New Roman", serif;
@@ -23,12 +25,21 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Recorrido de scroll ---------- */
+
+/* La altura da el "recorrido": 1 pantalla visible + 3 de scroll para la transición */
+.scroller {
+  position: relative;
+  height: 400vh;
+}
+
 /* ---------- Pantalla 1 · Portada ---------- */
 
 .hero {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   display: flex;
   align-items: center;
   padding: 6vh 6vw;
@@ -81,12 +92,86 @@ html, body {
   display: flex;
   flex-direction: column;
   /* Sombra gris desplazada abajo a la derecha (diseño pantalla 1, v2) */
-  text-shadow: 0.03em 0.03em 0.025em rgba(30, 20, 20, 0.6);
+  text-shadow: 0.03em 0.03em 0.025em rgba(30, 20, 20, calc(0.6 * var(--sa, 1)));
 }
 
-.hero__line { display: block; width: fit-content; white-space: nowrap; }
+.hero__line { display: block; width: fit-content; white-space: nowrap; transform-origin: 0 0; }
+.word { display: inline-block; transform-origin: 0 0; }
 .br-mobile { display: none; }
 .hero__line--italic { font-style: italic; letter-spacing: -0.02em; }
+
+/* Nombre en la cabecera (pantalla 2): invisible, solo marca a dónde va el grande */
+.topbar-ghost {
+  position: absolute;
+  left: clamp(12px, 3.3vw, 64px);
+  top: clamp(14px, 2.3vw, 46px);
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.2vw, 46px);
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.g-word { display: inline-block; }
+.g-italic { font-style: italic; letter-spacing: -0.02em; }
+
+/* ---------- Pantalla 2 · Carpetas ---------- */
+
+.folders {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --tab-h: clamp(34px, 3.85vw, 80px);
+  --tab-w: clamp(150px, 34.75vw, 720px);
+}
+
+/* Cada carpeta ocupa todo el ancho desde su pestaña hasta abajo.
+   La forma (pestaña + cuerpo) se recorta con una máscara. */
+.folder {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--y) - var(--tab-h));
+  bottom: 0;
+  display: block;
+  color: var(--t);
+  text-decoration: none;
+  pointer-events: auto;
+  translate: 0 100%;                         /* fuera de la pantalla hasta que se hace scroll */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--c);
+  --tab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 695 79' preserveAspectRatio='none'%3E%3Cpath d='M0 79C20 79 28 73 34 59L52 18C58 6 66 0 82 0H613C629 0 637 6 643 18L661 59C667 73 675 79 695 79Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--tab), linear-gradient(#000, #000);
+          mask-image: var(--tab), linear-gradient(#000, #000);
+  -webkit-mask-size: var(--tab-w) calc(var(--tab-h) + 1px), 100% calc(100% - var(--tab-h));
+          mask-size: var(--tab-w) calc(var(--tab-h) + 1px), 100% calc(100% - var(--tab-h));
+  -webkit-mask-position: calc(var(--x) - var(--tab-w) / 2) 0, 0 var(--tab-h);
+          mask-position: calc(var(--x) - var(--tab-w) / 2) 0, 0 var(--tab-h);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+
+.folder__label {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) - var(--tab-w) / 2);
+  width: var(--tab-w);
+  height: var(--tab-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.12em;
+  font-family: var(--serif);
+  font-size: clamp(15px, 2.35vw, 48px);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.folder__label i { font-style: italic; }
+
+.folder:focus-visible { outline: none; }
+.folder:focus-visible .folder__label { text-decoration: underline; text-underline-offset: 0.15em; }
 
 /* Iconos de contacto */
 .hero__social {
@@ -96,6 +181,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: clamp(0.9rem, 2vw, 1.8rem);
+  transform-origin: 100% 0;
+  z-index: 2;
 }
 
 .hero__social a {
@@ -124,6 +211,7 @@ html, body {
   animation: rise 1.1s cubic-bezier(.2,.75,.15,1) forwards;
 }
 .is-ready .hero__line:nth-child(2) { animation-delay: 0.15s; }
+.is-ready .hero__line.is-in { animation: none; opacity: 1; }
 
 .is-ready .hero__tag {
   animation: fade-up 0.9s ease forwards 0.55s;
