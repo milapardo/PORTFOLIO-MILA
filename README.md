@@ -13,7 +13,7 @@ disenos/          Prototipos de cada pantalla
 
 ## Pantallas
 
-1. **Portada**: nombre, «Graduada en Marketing» en vertical e iconos de contacto. Animación de entrada; trama de puntos magnética que se acerca al puntero.
+1. **Portada**: nombre, «Graduada en Marketing» en vertical e iconos de contacto. Animación de entrada; trama de puntos magnética que se acerca al puntero; al hacer clic, «Milagros» se escribe letra a letra como a máquina, con un cursor azul.
 
 ## Ver la web en local
 

@@ -152,3 +152,56 @@ if (canvas) {
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(build, 120); });
   build();
 }
+
+// ---------------------------------------------------------
+// «Milagros» se escribe como a máquina cada vez que se hace clic
+// Las letras se ocultan sin dejar de ocupar su sitio (así nada se mueve)
+// y van apareciendo una a una detrás de un cursor que parpadea al final.
+// ---------------------------------------------------------
+(() => {
+  const word = document.querySelector('.hero__line--italic');
+  if (!word) return;
+
+  const text = word.textContent.trim();
+  word.setAttribute('aria-label', text);
+  word.textContent = '';
+  const chars = [...text].map((c) => {
+    const s = document.createElement('span');
+    s.className = 'type-char';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = c;
+    word.appendChild(s);
+    return s;
+  });
+  const caret = document.createElement('span');
+  caret.className = 'type-caret';
+  caret.setAttribute('aria-hidden', 'true');
+
+  let timer = null, hideTimer = null;
+
+  function type() {
+    clearTimeout(timer); clearTimeout(hideTimer);
+    chars.forEach((c) => c.classList.add('is-hidden'));
+    word.insertBefore(caret, chars[0]);
+    caret.classList.remove('is-done');
+    caret.classList.add('is-typing');
+    let i = 0;
+    const next = () => {
+      chars[i].classList.remove('is-hidden');
+      chars[i].after(caret);
+      i++;
+      if (i < chars.length) {
+        timer = setTimeout(next, 70 + Math.random() * 90);   // ritmo irregular, como al teclear
+      } else {
+        caret.classList.remove('is-typing');                  // al terminar, parpadea un rato y se va
+        hideTimer = setTimeout(() => caret.classList.add('is-done'), 2200);
+      }
+    };
+    timer = setTimeout(next, 350);                            // pequeña pausa antes de empezar
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;                // los iconos funcionan con normalidad
+    type();
+  });
+})();

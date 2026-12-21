@@ -155,3 +155,31 @@ html, body {
   .hero__tag { font-size: 3.1vw; }
   .br-mobile { display: inline; }
 }
+
+/* ---------- «Milagros» escrito a máquina (js/main.js) ---------- */
+
+.type-char.is-hidden { visibility: hidden; }
+
+.type-caret {
+  /* Ocupa 0 × 0: la barra se dibuja por encima sin mover el texto */
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+  animation: blink 1s steps(1) infinite;
+}
+.type-caret::before {
+  content: "";
+  position: absolute;
+  left: 0.01em;
+  bottom: -0.06em;
+  width: 0.05em;
+  height: 0.8em;
+  background: var(--blue);
+  transform: skewX(-8deg);
+}
+.type-caret.is-typing { animation: none; }
+.type-caret.is-done { display: none; }
+
+@keyframes blink { 50% { opacity: 0; } }
