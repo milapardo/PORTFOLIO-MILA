@@ -80,6 +80,8 @@ html, body {
   letter-spacing: -0.015em;
   display: flex;
   flex-direction: column;
+  /* Sombra gris desplazada abajo a la derecha (diseño pantalla 1, v2) */
+  text-shadow: 0.03em 0.03em 0.025em rgba(30, 20, 20, 0.6);
 }
 
 .hero__line { display: block; width: fit-content; white-space: nowrap; }
