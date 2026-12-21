@@ -134,11 +134,11 @@ html, body {
   left: 0;
   right: 0;
   top: calc(var(--y) - var(--tab-h));
-  bottom: 0;
+  bottom: -80px;                             /* sobra por abajo para que al rebotar no se vea el borde */
   display: block;
   color: var(--t);
   text-decoration: none;
-  pointer-events: auto;
+  pointer-events: none;                      /* solo reaccionan la pestaña y el cuerpo (ver abajo) */
   translate: 0 100%;                         /* fuera de la pantalla hasta que se hace scroll */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -170,6 +170,31 @@ html, body {
   white-space: nowrap;
 }
 .folder__label i { font-style: italic; }
+
+/* Zonas que reaccionan al puntero: la pestaña y el cuerpo de la carpeta
+   (no el hueco transparente a los lados de la pestaña) */
+.folder__label,
+.folder__body { pointer-events: auto; cursor: pointer; }
+.folder__body {
+  position: absolute;
+  left: 0; right: 0;
+  top: var(--tab-h);
+  bottom: 0;
+}
+
+/* Rebote al pasar el puntero */
+@media (hover: hover) {
+  .folder:hover { animation: folder-bounce 0.75s cubic-bezier(.3,.7,.4,1); }
+}
+@keyframes folder-bounce {
+  0%   { transform: translateY(0); }
+  22%  { transform: translateY(-22px); }
+  42%  { transform: translateY(0); }
+  58%  { transform: translateY(-9px); }
+  74%  { transform: translateY(0); }
+  87%  { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
 
 .folder:focus-visible { outline: none; }
 .folder:focus-visible .folder__label { text-decoration: underline; text-underline-offset: 0.15em; }
