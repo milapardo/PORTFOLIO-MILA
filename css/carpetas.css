@@ -196,7 +196,7 @@
 .folder__content .tj1__cards li { aspect-ratio: auto; padding: 1.4vw; border-radius: 0.7vw; }
 .folder__content .tj1__cards strong { font-size: 1.7vw; }
 .folder__content .tj1__cards span { font-size: max(8px, 0.68vw); margin-top: .4vh; }
-.folder__content .tj1__chain { left: 70vw; top: 16vh; width: 32vw; rotate: -10deg; }
+.folder__content .tj-chain { left: 0; top: 0; width: 100%; height: 100%; }
 
 /* Très Jolie · página 2 (pantalla 5) */
 .folder__content .tj2 > .kicker { left: 3.6vw; top: 10vh; }
@@ -211,9 +211,7 @@
 .folder__content .tj2__target { left: 46.2vw; top: 42.5vh; width: 23vw; }
 .folder__content .tj2__target h4 { font-size: 1.75vw; margin: 2vh 0 1vh; }
 .folder__content .tj2__target p:not(.kicker) { font-size: max(9px, 0.8vw); }
-.folder__content .tj2__chainA { left: 83vw; top: -14vh; width: 15vw; rotate: -58deg; }
-.folder__content .tj2__chainB { left: 72vw; top: 20vh; width: 27vw; rotate: -32deg; }
-.folder__content .tj2__rings { left: 67vw; top: 56vh; width: 20vw; }
+.folder__content .tj2__rings { left: 67vw; top: 56vh; width: 20vw; z-index: 1; }
 
 /* StreetXO · página 1 (pantalla 6) */
 .folder__content .sx1__intro { left: 3.6vw; top: 28vh; width: 32vw; gap: 0; }
@@ -357,8 +355,7 @@
 .folder__content .tj1__cards li.is-shine::after { animation: tj-sweep .9s ease-out; }
 @keyframes tj-sweep { from { background-position: 0 0, 160% 0; } to { background-position: 0 0, -60% 0; } }
 
-/* 2. Cadenas que se balancean (el giro lo pone el script con transform) */
-.folder__content .tj1__chain, .folder__content .tj2__chainA, .folder__content .tj2__chainB { transform-origin: 50% 0; will-change: transform; }
+/* 2. Cadena dibujada eslabón a eslabón: una sola por página (js/tresjolie.js) */
 
 /* 4. Cifras que cuentan desde cero */
 .folder__content .tj2__stats strong { font-variant-numeric: tabular-nums; }
