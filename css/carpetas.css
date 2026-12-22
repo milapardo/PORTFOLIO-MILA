@@ -58,7 +58,7 @@
 .chapter__tab i { font-style: italic; }
 .page { display: flex; flex-direction: column; gap: 22px; padding-top: 8px; }
 .page + .page { margin-top: 56px; }
-.page .deco, .about__vline, .about__hline, .tj-chain { display: none; }
+.page .deco, .about__vline, .about__hline { display: none; }
 
 .about__photo { position: relative; width: 78%; margin: 40px auto 8px; background: #F2F0DC; padding: 14px; rotate: 3deg; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
 .about__photo > img:first-child { background: #fff; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center bottom; }
@@ -196,10 +196,7 @@
 .folder__content .tj1__cards li { aspect-ratio: auto; padding: 1.4vw; border-radius: 0.7vw; }
 .folder__content .tj1__cards strong { font-size: 1.7vw; }
 .folder__content .tj1__cards span { font-size: max(8px, 0.68vw); margin-top: .4vh; }
-.folder__content .chapter--tj { position: relative; }
-/* la cadena cubre la mitad derecha de las dos páginas a la vez, para que sea continua */
-.folder__content .chapter--tj > .tj-chain { display: block; position: absolute; left: 58%; top: 0; width: 44%; height: 200vh; height: 200svh; z-index: 0; pointer-events: none; }
-.folder__content .tj1__cards, .folder__content .tj2__rings, .folder__content .tj2__target, .folder__content .tj2__stats { z-index: 1; }
+
 
 /* Très Jolie · página 2 (pantalla 5) */
 .folder__content .tj2 > .kicker { left: 3.6vw; top: 10vh; }
@@ -214,7 +211,7 @@
 .folder__content .tj2__target { left: 46.2vw; top: 42.5vh; width: 23vw; }
 .folder__content .tj2__target h4 { font-size: 1.75vw; margin: 2vh 0 1vh; }
 .folder__content .tj2__target p:not(.kicker) { font-size: max(9px, 0.8vw); }
-.folder__content .tj2__rings { left: 67vw; top: 56vh; width: 20vw; z-index: 1; }
+.folder__content .tj2__rings { left: 67vw; top: 56vh; width: 20vw; }
 
 /* StreetXO · página 1 (pantalla 6) */
 .folder__content .sx1__intro { left: 3.6vw; top: 28vh; width: 32vw; gap: 0; }
@@ -358,7 +355,6 @@
 .folder__content .tj1__cards li.is-shine::after { animation: tj-sweep .9s ease-out; }
 @keyframes tj-sweep { from { background-position: 0 0, 160% 0; } to { background-position: 0 0, -60% 0; } }
 
-/* 2. Cadena dibujada eslabón a eslabón: una sola por página (js/tresjolie.js) */
 
 /* 4. Cifras que cuentan desde cero */
 .folder__content .tj2__stats strong { font-variant-numeric: tabular-nums; }

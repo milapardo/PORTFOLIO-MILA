@@ -10,7 +10,7 @@ css/styles.css    Estilos (colores y tipografías en :root)
 css/carpetas.css  Contenido de las carpetas (pantallas 3–9)
 js/main.js        Animaciones, puntos magnéticos y recorrido con el scroll
 js/peluche.js     Pinza de peluche en About me (pelo WebGL que se aparta con el puntero)
-js/tresjolie.js   Très Jolie: tarjetas en 3D con brillo, cadena que sigue al puntero y cifras que cuentan
+js/tresjolie.js   Très Jolie: tarjetas en 3D con brillo y cifras que cuentan
 img/              Fotos y renders de los proyectos
 disenos/          Prototipos de cada pantalla
 ```
@@ -29,7 +29,7 @@ los iconos suben a la esquina superior derecha y las carpetas entran una tras ot
 Abre `index.html` en el navegador.
 
 3. **About me**: foto con una pinza de peluche (el pelo se aparta al pasar el puntero), presentación y soft skills (las letras del título se apartan del puntero como un imán; al pasar el puntero por cada habilidad, cambia a cursiva con una línea fina).
-4. **Très Jolie** (2 páginas): marca de joyería impresa en 3D, paleta, isotipo y productos (tarjetas que se inclinan en 3D con brillo dorado); resultados que cuentan desde cero, campañas y público objetivo. Una cadena dorada continua por página, dibujada eslabón a eslabón, que se deja arrastrar ligeramente al pasar el puntero.
+4. **Très Jolie** (2 páginas): marca de joyería impresa en 3D, paleta, isotipo y productos (tarjetas que se inclinan en 3D con brillo dorado); resultados que cuentan desde cero, campañas y público objetivo.
 5. **StreetXO Dubái** (2 páginas): plan de marketing turístico; estrategia y DAFO.
 6. **Whisky DYC** (2 páginas): análisis de comunicación; campaña «FeDYC Navidad».
 
