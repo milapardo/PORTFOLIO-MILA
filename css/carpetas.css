@@ -61,8 +61,13 @@
 .page .deco, .about__vline, .about__hline { display: none; }
 
 .about__photo { position: relative; width: 78%; margin: 40px auto 8px; background: #F2F0DC; padding: 14px; rotate: 3deg; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
-.about__photo img:first-child { background: #fff; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center bottom; }
-.about__clip { position: absolute; top: -48px; left: 32%; width: 34%; }
+.about__photo > img:first-child { background: #fff; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center bottom; }
+.about__clip { position: absolute; top: -48px; left: 32%; width: 34%; display: block; z-index: 2; }
+.about__clip img { width: 100%; }
+/* Pelo de peluche (js/peluche.js): el dibujo de la pinza queda debajo, oscurecido,
+   como la base de la que crece el pelo; el canvas sobresale un poco por el halo */
+.about__clip.has-fur img { filter: brightness(.5) saturate(1.1); }
+.about__clip .plush { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; pointer-events: none; }
 .about__text { font: 400 17px/1.5 var(--serif); text-align: justify; }
 .about__skills h3 { font: italic 400 30px/1 var(--serif); margin-bottom: 12px; }
 .about__skills li { font: 400 15px/1.6 var(--sans); }
@@ -165,7 +170,7 @@
 .folder__content .about__vline { display: block; left: 3.3vw; top: 12vh; bottom: 12vh; width: 1px; background: rgba(245,244,223,.55); }
 .folder__content .about__hline { display: block; left: 0; right: 0; top: 43.3vh; height: 1px; background: rgba(245,244,223,.55); }
 .folder__content .about__photo { left: 3.4vw; top: 23vh; width: 28vw; margin: 0; padding: 1.5vw; z-index: 1; rotate: 3.5deg; box-shadow: 0 1.2vw 2.4vw rgba(0,0,0,.35); }
-.folder__content .about__photo img:first-child { aspect-ratio: auto; height: 46vh; object-position: center bottom; }
+.folder__content .about__photo > img:first-child { aspect-ratio: auto; height: 46vh; object-position: center bottom; }
 .folder__content .about__clip { top: -7vw; left: 30%; width: 12vw; rotate: -3deg; }
 .folder__content .about__text { left: 34vw; top: 46.2vh; width: 39vw; font-size: 1.16vw; line-height: 1.45; }
 .folder__content .about__skills { right: 2.4vw; top: 37.5vh; text-align: right; }
