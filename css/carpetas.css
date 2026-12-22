@@ -171,9 +171,11 @@
    y abajo queda debajo de las pestañas de las otras carpetas */
 .folder__content .about__vline { display: block; left: 3.3vw; top: 0; bottom: 0; width: 1px; background: rgba(245,244,223,.55); }
 .folder__content .about__hline { display: block; left: 0; right: 0; top: 43.3vh; height: 1px; background: rgba(245,244,223,.55); }
-.folder__content .about__photo { left: 3.4vw; top: 23vh; width: 28vw; margin: 0; padding: 1.5vw; z-index: 1; rotate: 3.5deg; box-shadow: 0 1.2vw 2.4vw rgba(0,0,0,.35); }
-.folder__content .about__photo > img:first-child { aspect-ratio: auto; height: 46vh; object-position: center bottom; }
-.folder__content .about__clip { top: -8.6vw; left: 25.4%; width: 14.6vw; rotate: -3deg; }
+/* La foto mantiene siempre su proporción y la pinza se mide a partir de ella:
+   así muerde el borde de arriba sin llegar nunca a la cara, sea cual sea la pantalla */
+.folder__content .about__photo { --pw: min(28vw, 44vh); left: 3.4vw; top: 23vh; width: var(--pw); margin: 0; padding: calc(var(--pw) * 0.054); z-index: 1; rotate: 3.5deg; box-shadow: 0 1.2vw 2.4vw rgba(0,0,0,.35); }
+.folder__content .about__photo > img:first-child { aspect-ratio: 720 / 920; height: auto; object-position: center bottom; }
+.folder__content .about__clip { top: calc(var(--pw) * -0.373); left: calc(50% - var(--pw) * 0.26); width: calc(var(--pw) * 0.52); rotate: -3deg; }
 .folder__content .about__text { left: 34vw; top: 46.2vh; width: 39vw; font-size: 1.16vw; line-height: 1.45; }
 .folder__content .about__skills { right: 2.4vw; top: 37.5vh; text-align: right; }
 .folder__content .about__skills h3 { font-size: 3vw; margin-bottom: 3vh; }
