@@ -258,7 +258,11 @@ if (canvas) {
   const PAGE_LEN = 1.6;       // pantallas de scroll para pasar de una página a la siguiente
   const OPEN_MS = 1000;       // duración de abrir / cerrar una carpeta
   const SMOOTH = 5.5;         // inercia del scroll (más bajo = más suave)
-  const CLOSE_UP = 0.06;      // cuánto hay que subir por encima de la carpeta para cerrarla (pantallas)
+  const CLOSE_UP = 0.08;      // cuánto hay que subir por encima de la carpeta para cerrarla (pantallas)
+  // Tras cerrar subiendo, el impulso del scroll se queda en el índice en vez de
+  // seguir hasta la portada: se frena mientras sigan llegando movimientos de rueda.
+  const HOLD_AFTER = 450, HOLD_MAX = 3500;   // ms
+  let holdUntil = 0, holdStart = 0;
 
   const STACK = (j) => 0.043 + j * 0.056;            // pestañas apiladas arriba
   const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;    // pestañas esperando abajo
@@ -400,11 +404,17 @@ if (canvas) {
     const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
     sTarget = readScroll();
     // Con una carpeta abierta, seguir subiendo por encima de su primera página la cierra
-    if (desktop && openK >= 0 && !tween && sTarget < INTRO - CLOSE_UP) closeFolder();
+    if (desktop && openK >= 0 && !tween && sTarget < INTRO - CLOSE_UP) {
+      closeFolder();
+      holdStart = performance.now(); holdUntil = holdStart + HOLD_AFTER;
+    }
+    if (openK < 0 && holdUntil && t < holdUntil) {
+      if (sTarget < INTRO) { jumpTo(INTRO); sTarget = INTRO; }
+    } else holdUntil = 0;
     sSmooth += (sTarget - sSmooth) * (1 - Math.exp(-SMOOTH * dt));
     if (Math.abs(sTarget - sSmooth) < 0.0004) sSmooth = sTarget;
     draw();
-    if (sSmooth !== sTarget || tween) requestAnimationFrame(frame);
+    if (sSmooth !== sTarget || tween || holdUntil) requestAnimationFrame(frame);
     else { running = false; lastT = 0; }
   }
   function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
@@ -450,6 +460,10 @@ if (canvas) {
   });
 
   window.addEventListener('scroll', wake, { passive: true });
+  // mientras siga llegando impulso de la rueda tras cerrar, se alarga el freno (con un máximo)
+  window.addEventListener('wheel', (e) => {
+    if (holdUntil && e.deltaY < 0) holdUntil = Math.min(holdStart + HOLD_MAX, performance.now() + HOLD_AFTER);
+  }, { passive: true });
   mq.addEventListener('change', setMode);
 
   window.scrollFx = { measure, atCover: () => sSmooth < 0.15 && openK < 0 };
