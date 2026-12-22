@@ -34,5 +34,5 @@ Abre `index.html` en el navegador.
 
 En ordenador, las carpetas se abren solo con un clic en su pestaña: la carpeta sube, las anteriores
 quedan apiladas arriba y las siguientes esperan abajo. Dentro, el scroll pasa de la página 1 a la 2.
-Al final de cada carpeta aparece una X abajo a la derecha (o tecla Esc) para cerrarla y volver al índice.
+Para cerrarla y volver al índice: la X que aparece al final de cada carpeta (abajo a la derecha), subir con el scroll por encima de su primera página, volver a hacer clic en su pestaña o la tecla Esc.
 Todo el movimiento ligado al scroll va suavizado con inercia. En móvil, los proyectos se leen uno debajo de otro.

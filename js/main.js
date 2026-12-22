@@ -223,8 +223,9 @@ if (canvas) {
 //   · Clic en una pestaña: esa carpeta sube y se abre; las anteriores quedan
 //     apiladas arriba y las siguientes esperan abajo.
 //   · Dentro, el scroll pasa de la página 1 a la 2.
-//   · Al final de la información aparece una X abajo a la derecha para cerrarla
-//     (también se cierra con la tecla Esc).
+//   · Para cerrarla: la X que aparece al final de la información (abajo a la
+//     derecha), subir con el scroll por encima de su primera página, volver a
+//     hacer clic en su pestaña o la tecla Esc.
 //
 //  Todo el movimiento ligado al scroll va suavizado (sigue al scroll con inercia).
 //  En móvil, tras el índice, los capítulos se leen uno debajo de otro.
@@ -257,6 +258,7 @@ if (canvas) {
   const PAGE_LEN = 1.6;       // pantallas de scroll para pasar de una página a la siguiente
   const OPEN_MS = 1000;       // duración de abrir / cerrar una carpeta
   const SMOOTH = 5.5;         // inercia del scroll (más bajo = más suave)
+  const CLOSE_UP = 0.06;      // cuánto hay que subir por encima de la carpeta para cerrarla (pantallas)
 
   const STACK = (j) => 0.043 + j * 0.056;            // pestañas apiladas arriba
   const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;    // pestañas esperando abajo
@@ -397,8 +399,8 @@ if (canvas) {
   function frame(t) {
     const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
     sTarget = readScroll();
-    // Con una carpeta abierta no se puede subir por encima de su primera página
-    if (desktop && openK >= 0 && sTarget < INTRO - 0.002) { jumpTo(INTRO); sTarget = INTRO; }
+    // Con una carpeta abierta, seguir subiendo por encima de su primera página la cierra
+    if (desktop && openK >= 0 && !tween && sTarget < INTRO - CLOSE_UP) closeFolder();
     sSmooth += (sTarget - sSmooth) * (1 - Math.exp(-SMOOTH * dt));
     if (Math.abs(sTarget - sSmooth) < 0.0004) sSmooth = sTarget;
     draw();
@@ -434,7 +436,8 @@ if (canvas) {
     const go = (e) => {
       if (!desktop) return;                // en móvil el enlace baja al capítulo
       e.preventDefault();
-      openFolder(i);
+      if (i === openK) closeFolder();      // clic en la pestaña de la carpeta abierta: se cierra
+      else openFolder(i);
     };
     f.querySelector('.folder__label').addEventListener('click', go);
     f.querySelector('.folder__body').addEventListener('click', go);
