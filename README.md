@@ -31,6 +31,7 @@ Abre `index.html` en el navegador.
 5. **StreetXO Dubái** (2 páginas): plan de marketing turístico; estrategia y DAFO.
 6. **Whisky DYC** (2 páginas): análisis de comunicación; campaña «FeDYC Navidad».
 
-En ordenador, todo es un archivador que se recorre con el scroll: cada carpeta sube y se abre,
-las ya vistas quedan apiladas arriba como pestañas y las siguientes esperan abajo.
-Clic en una pestaña para ir directamente a esa carpeta. En móvil, los proyectos se leen uno debajo de otro.
+En ordenador, las carpetas se abren solo con un clic en su pestaña: la carpeta sube, las anteriores
+quedan apiladas arriba y las siguientes esperan abajo. Dentro, el scroll pasa de la página 1 a la 2.
+Al final de cada carpeta aparece una X abajo a la derecha (o tecla Esc) para cerrarla y volver al índice.
+Todo el movimiento ligado al scroll va suavizado con inercia. En móvil, los proyectos se leen uno debajo de otro.

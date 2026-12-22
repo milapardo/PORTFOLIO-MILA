@@ -213,18 +213,20 @@ if (canvas) {
 
 
 // ---------------------------------------------------------
-// Recorrido con el scroll (todo ocurre en un escenario fijo)
+// Recorrido con el scroll + archivador de carpetas
 //
-//  Portada → índice (pantallas 1 y 2)
-//   · «Graduada en Marketing» sube al ritmo del scroll hasta salir.
-//   · El nombre se encoge hasta la cabecera y los iconos suben arriba a la derecha.
-//   · Las carpetas entran desde abajo, una tras otra.
+//  Portada → índice (pantallas 1 y 2), con el scroll
+//   · «Graduada en Marketing» sube hasta salir; el nombre se encoge hasta la
+//     cabecera; los iconos suben; las carpetas entran una tras otra.
 //
-//  Archivador (pantallas 3 a 9, solo en ordenador)
-//   · Al seguir bajando, cada carpeta sube y se abre; las ya vistas quedan
-//     apiladas arriba como pestañas y las que faltan esperan abajo.
-//   · Las carpetas con dos páginas pasan a la segunda tapando toda la pantalla.
-//   · Clic en una pestaña: el scroll viaja hasta esa carpeta.
+//  Carpetas (pantallas 3 a 9, en ordenador), solo con clic
+//   · Clic en una pestaña: esa carpeta sube y se abre; las anteriores quedan
+//     apiladas arriba y las siguientes esperan abajo.
+//   · Dentro, el scroll pasa de la página 1 a la 2.
+//   · Al final de la información aparece una X abajo a la derecha para cerrarla
+//     (también se cierra con la tecla Esc).
+//
+//  Todo el movimiento ligado al scroll va suavizado (sigue al scroll con inercia).
 //  En móvil, tras el índice, los capítulos se leen uno debajo de otro.
 // ---------------------------------------------------------
 (() => {
@@ -234,6 +236,7 @@ if (canvas) {
   const tag = document.querySelector('.hero__tag');
   const social = document.querySelector('.hero__social');
   const ghost = document.querySelector('.topbar-ghost');
+  const closeBtn = document.querySelector('.folder-close');
   if (!scroller || !stage || !nameEl || !ghost) return;
 
   const words = [document.querySelector('.hero__line--italic'), ...document.querySelectorAll('.hero__name .word')];
@@ -248,69 +251,60 @@ if (canvas) {
   const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  // ---- Medidas (en "pantallas" de scroll) ----
-  const INTRO = 3;                       // portada → índice
-  const NAME_END = 0.28, FOLDER_START = 0.26, FOLDER_STEP = 0.17, FOLDER_LEN = 0.24;   // dentro de INTRO
-  const MOVE = 1.15, HOLD = 0.7;         // duración de cada cambio y pausa para leer
+  // ---- Medidas ----
+  const INTRO = 3;            // pantallas de scroll de la portada al índice
+  const NAME_END = 0.28, FOLDER_START = 0.26, FOLDER_STEP = 0.17, FOLDER_LEN = 0.24;
+  const PAGE_LEN = 1.6;       // pantallas de scroll para pasar de una página a la siguiente
+  const OPEN_MS = 1000;       // duración de abrir / cerrar una carpeta
+  const SMOOTH = 5.5;         // inercia del scroll (más bajo = más suave)
 
-  // Posiciones de la parte de arriba de cada pestaña (fracción del alto de pantalla)
-  const STACK = (j) => 0.043 + j * 0.056;            // apiladas arriba
-  const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;   // esperando abajo
-  const INDEX_BODY = [0.418, 0.504, 0.589, 0.675];   // cuerpo de cada carpeta en el índice (pantalla 2)
-  let th = 0.054;                                    // alto de la pestaña / alto de pantalla
+  const STACK = (j) => 0.043 + j * 0.056;            // pestañas apiladas arriba
+  const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;    // pestañas esperando abajo
+  const INDEX_BODY = [0.418, 0.504, 0.589, 0.675];   // cuerpo de cada carpeta en el índice
+  let th = 0.054;
 
-  // Estados del archivador: para cada carpeta, posición (y), página visible y opacidad del contenido
   const stIndex = () => folders.map((_, j) => ({ y: INDEX_BODY[j] - th, page: 0, co: 0 }));
+  const stIntro = (p) => folders.map((_, j) => {
+    const t = ease(clamp01((p - (FOLDER_START + j * FOLDER_STEP)) / FOLDER_LEN));
+    return { y: lerp(1.1, INDEX_BODY[j] - th, t), page: 0, co: 0 };
+  });
+  // Carpeta k abierta; page = 0 → página 1, 1 → página 2 (con valores intermedios)
   const stOpen = (k, page) => folders.map((_, j) => {
     if (j < k) return { y: STACK(j), page: pagesOf[j] - 1, co: 0 };
     if (j > k) return { y: DOCK(j), page: 0, co: 0 };
-    return { y: page ? -th - 0.02 : STACK(j), page, co: 1 };
+    const full = clamp01(page);                       // la carpeta sube a pantalla completa al pasar de página
+    return { y: lerp(STACK(j), -th - 0.02, ease(full)), page, co: 1 };
   });
+  // Mezcla de dos estados; el contenido que entra aparece al final y el que sale se va enseguida
+  const mix = (a, b, e) => a.map((fa, j) => ({
+    y: lerp(fa.y, b[j].y, e),
+    page: lerp(fa.page, b[j].page, e),
+    co: lerp(fa.co, b[j].co, b[j].co > fa.co ? Math.pow(e, 3) : 1 - Math.pow(1 - e, 3)),
+  }));
 
-  // Línea de tiempo: [posición de scroll, estado]
-  let timeline = [], desktop = false, total = INTRO, geo = null;
-  function buildTimeline() {
-    timeline = [];
-    let t = INTRO;
-    timeline.push([t, stIndex()]); t += HOLD * 0.7;
-    timeline.push([t, stIndex()]);
-    folders.forEach((_, k) => {
-      for (let pg = 0; pg < pagesOf[k]; pg++) {
-        t += MOVE; timeline.push([t, stOpen(k, pg)]);
-        if (pg === 0) folders[k].dataset.scrollAt = t;   // a dónde viaja el clic en la pestaña
-        t += HOLD; timeline.push([t, stOpen(k, pg)]);
-      }
-    });
-    total = t;
-  }
-
-  function stateAt(s) {
-    if (s <= timeline[0][0]) return timeline[0][1];
-    for (let i = 1; i < timeline.length; i++) {
-      const [t1, b] = timeline[i];
-      if (s <= t1) {
-        const [t0, a] = timeline[i - 1];
-        const e = ease(clamp01((s - t0) / Math.max(1e-6, t1 - t0)));
-        return a.map((fa, j) => ({ y: lerp(fa.y, b[j].y, e), page: lerp(fa.page, b[j].page, e), co: lerp(fa.co, b[j].co, e) }));
-      }
-    }
-    return timeline[timeline.length - 1][1];
-  }
+  let desktop = false, geo = null;
+  let openK = -1;                      // carpeta abierta (-1 = ninguna)
+  let tween = null;                    // { from, t0 } mientras se abre o se cierra
+  let shown = null;                    // último estado dibujado
+  let sSmooth = 0, sTarget = 0, lastT = 0, running = false;
 
   // ---- Modo ordenador / móvil ----
   const mq = window.matchMedia('(min-width: 821px) and (min-height: 520px)');
+  function setHeight() {
+    const extra = desktop && openK >= 0 ? (pagesOf[openK] - 1) * PAGE_LEN + 0.15 : 0;
+    scroller.style.height = `${(INTRO + extra + 1) * 100}vh`;
+  }
   function setMode() {
     desktop = mq.matches;
     chapters.forEach((c, i) => {
       const box = desktop ? folders[i].querySelector('.folder__content') : chaptersBox;
       if (c.parentElement !== box) box.appendChild(c);
     });
-    buildTimeline();
-    scroller.style.height = `${((desktop ? total : INTRO) + 1) * 100}vh`;
+    if (!desktop) openK = -1;
+    setHeight();
     measure();
   }
 
-  // Posición de un elemento dentro del escenario, sin contar transformaciones
   const offset = (el) => {
     let x = 0, y = 0;
     while (el && el !== stage) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
@@ -321,7 +315,6 @@ if (canvas) {
     const vh = stage.offsetHeight;
     const tabEl = folders[0] && folders[0].querySelector('.folder__label');
     th = tabEl ? tabEl.offsetHeight / vh : 0.054;
-    buildTimeline();
     const scale = parseFloat(getComputedStyle(ghost).fontSize) / parseFloat(getComputedStyle(nameEl).fontSize);
     const ghostY = offset(ghost).y, ghostH = ghost.offsetHeight;
     const moves = words.map((w, i) => {
@@ -329,24 +322,28 @@ if (canvas) {
       return { dx: b.x - a.x, dy: b.y - a.y };
     });
     const tagUp = tag ? -(offset(tag).y + tag.offsetHeight + 40) : 0;
-    let navDy = 0;
-    if (social) navDy = (ghostY + ghostH / 2 - social.offsetHeight / 2) - social.offsetTop;
+    const navDy = social ? (ghostY + ghostH / 2 - social.offsetHeight / 2) - social.offsetTop : 0;
     geo = { vh, scale, moves, tagUp, navDy };
-    update();
+    sTarget = sSmooth = readScroll();
+    draw();
   }
 
-  let lastS = 0;
-  function update() {
+  const readScroll = () => Math.max(0, -scroller.getBoundingClientRect().top / (geo ? geo.vh : innerHeight));
+
+  // Estado al que deberían ir las carpetas ahora mismo
+  function targetState(s) {
+    if (openK < 0) return s < INTRO ? stIntro(s / INTRO) : stIndex();
+    const page = pagesOf[openK] > 1 ? clamp01((s - INTRO) / PAGE_LEN) : 0;
+    return stOpen(openK, page);
+  }
+
+  function draw() {
     if (!geo) return;
-    const vh = geo.vh;
-    const s = Math.max(0, -scroller.getBoundingClientRect().top / vh);   // pantallas recorridas
-    lastS = s;
-    const p = clamp01(s / INTRO);
+    const vh = geo.vh, s = sSmooth;
+    // Con una carpeta abierta, la portada se queda en su estado final
+    const p = openK >= 0 ? 1 : clamp01(s / INTRO);
 
-    // 1. Texto vertical
     if (tag) tag.style.translate = `0 ${(geo.tagUp * clamp01(p / NAME_END)).toFixed(1)}px`;
-
-    // 2. Nombre e iconos
     const a = ease(clamp01(p / NAME_END));
     const sc = 1 + (geo.scale - 1) * a;
     words.forEach((w, i) => {
@@ -356,17 +353,17 @@ if (canvas) {
     nameEl.style.setProperty('--sa', (1 - a).toFixed(3));
     if (social) social.style.translate = `0 ${(geo.navDy * a).toFixed(1)}px`;
 
-    // 3. Carpetas
-    const st = desktop && s > INTRO ? stateAt(s) : null;
-    const idx = stIndex();
-    let openK = -1, darkHead = false;
+    // Carpetas
+    let st = desktop ? targetState(s) : stIntro(p);
+    if (tween) {
+      const e = ease(clamp01((performance.now() - tween.t0) / OPEN_MS));
+      st = mix(tween.from, st, e);
+      if (e >= 1) tween = null;
+    }
+    shown = st;
+    let dark = false;
     folders.forEach((f, i) => {
-      let y, page = 0, co = 0;
-      if (st) { ({ y, page, co } = st[i]); }
-      else {   // entrada desde abajo, una tras otra
-        const t = ease(clamp01((p - (FOLDER_START + i * FOLDER_STEP)) / FOLDER_LEN));
-        y = lerp(1.1, idx[i].y, t);
-      }
+      const { y, page, co } = st[i];
       f.style.translate = `0 ${(y * vh).toFixed(1)}px`;
       const content = f.querySelector('.folder__content');
       if (content) {
@@ -374,38 +371,84 @@ if (canvas) {
         content.style.setProperty('--co', co.toFixed(3));
         content.style.visibility = co > 0.01 ? 'visible' : 'hidden';
       }
-      f.classList.toggle('is-open', co > 0.6);
-      if (co > 0.6) openK = i;
-      // cabecera clara sobre la segunda página granate (StreetXO)
-      if (co > 0.5 && page > 0.55 && f.dataset.dark === 'true') darkHead = true;
+      f.classList.toggle('is-open', i === openK);
+      if (co > 0.5 && page > 0.55 && f.dataset.dark === 'true') dark = true;
     });
-    stage.classList.toggle('on-dark', darkHead);
-    stage.classList.toggle('at-index', !desktop || (s > INTRO - 0.4 && s < INTRO + HOLD));
+    stage.classList.toggle('on-dark', dark);
+    stage.classList.toggle('at-index', !desktop || (openK < 0 && !tween && s > INTRO - 0.3));
+    stage.classList.toggle('has-open', openK >= 0);
+
+    // Botón de cerrar: aparece al llegar al final de la carpeta
+    if (closeBtn) {
+      let show = false;
+      if (desktop && openK >= 0 && !tween) {
+        const page = pagesOf[openK] > 1 ? clamp01((s - INTRO) / PAGE_LEN) : 1;
+        show = page > 0.97;
+        const nextDock = openK < N - 1 ? DOCK(openK + 1) : 1;      // por encima de las pestañas de abajo
+        closeBtn.style.bottom = `${((1 - nextDock) * vh + 18).toFixed(0)}px`;
+        closeBtn.style.color = getComputedStyle(folders[openK]).getPropertyValue('--t');
+      }
+      closeBtn.classList.toggle('is-visible', show);
+      closeBtn.tabIndex = show ? 0 : -1;
+    }
   }
 
-  // Clic en una pestaña: viaja hasta esa carpeta (en ordenador)
-  folders.forEach((f) => {
+  // Bucle de animación: el dibujo persigue al scroll real con inercia
+  function frame(t) {
+    const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
+    sTarget = readScroll();
+    // Con una carpeta abierta no se puede subir por encima de su primera página
+    if (desktop && openK >= 0 && sTarget < INTRO - 0.002) { jumpTo(INTRO); sTarget = INTRO; }
+    sSmooth += (sTarget - sSmooth) * (1 - Math.exp(-SMOOTH * dt));
+    if (Math.abs(sTarget - sSmooth) < 0.0004) sSmooth = sTarget;
+    draw();
+    if (sSmooth !== sTarget || tween) requestAnimationFrame(frame);
+    else { running = false; lastT = 0; }
+  }
+  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+
+  // ---- Abrir y cerrar carpetas ----
+  function jumpTo(s) {   // coloca el scroll sin animación (el dibujo lo sigue por la transición)
+    window.scrollTo({ top: scroller.offsetTop + s * geo.vh, behavior: 'instant' });
+    sSmooth = sTarget = s;
+  }
+  function openFolder(k) {
+    if (!desktop || k === openK) return;
+    tween = { from: shown || stIndex(), t0: performance.now() };
+    openK = k;
+    setHeight();
+    jumpTo(INTRO);
+    wake();
+  }
+  function closeFolder() {
+    if (openK < 0) return;
+    tween = { from: shown, t0: performance.now() };
+    openK = -1;
+    setHeight();
+    jumpTo(INTRO);
+    if (closeBtn) closeBtn.blur();
+    wake();
+  }
+
+  folders.forEach((f, i) => {
     const go = (e) => {
-      if (!desktop) return;                    // en móvil el enlace baja al capítulo
+      if (!desktop) return;                // en móvil el enlace baja al capítulo
       e.preventDefault();
-      const top = scroller.offsetTop + parseFloat(f.dataset.scrollAt) * geo.vh + 2;
-      window.scrollTo({ top, behavior: 'smooth' });
+      openFolder(i);
     };
     f.querySelector('.folder__label').addEventListener('click', go);
     f.querySelector('.folder__body').addEventListener('click', go);
   });
+  if (closeBtn) closeBtn.addEventListener('click', closeFolder);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFolder(); });
 
-  // Al acabar la animación de entrada se quita, para que no recorte el nombre al moverse
   document.querySelectorAll('.hero__line').forEach((l) => {
     l.addEventListener('animationend', () => l.classList.add('is-in'));
   });
 
-  let queued = false;
-  window.addEventListener('scroll', () => {
-    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); }
-  }, { passive: true });
+  window.addEventListener('scroll', wake, { passive: true });
   mq.addEventListener('change', setMode);
 
-  window.scrollFx = { measure, atCover: () => lastS < 0.15 };
+  window.scrollFx = { measure, atCover: () => sSmooth < 0.15 && openK < 0 };
   setMode();
 })();

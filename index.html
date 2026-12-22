@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Milagros Pardo Ravena — Portfolio</title>
-  <meta name="claude:search" content="Portfolio personal de marketing con un gran nombre en tipografía serif granate sobre fondo crema con trama de puntos magnética. Al hacer scroll, el nombre se encoge hasta la cabecera y entran, una tras otra, carpetas de colores con pestaña. Seguir bajando abre cada carpeta como un archivador: sobre mí, y los proyectos Très Jolie (joyería), StreetXO Dubái y Whisky DYC, con fotos, cifras y campañas. Incluye iconos de email, Instagram y LinkedIn.">
+  <meta name="claude:search" content="Portfolio personal de marketing con un gran nombre en tipografía serif granate sobre fondo crema con trama de puntos magnética. Al hacer scroll, el nombre se encoge hasta la cabecera y entran, una tras otra, carpetas de colores con pestaña. Un clic en cada pestaña abre la carpeta como en un archivador, y se cierra con una X: sobre mí, y los proyectos Très Jolie (joyería), StreetXO Dubái y Whisky DYC, con fotos, cifras y campañas. Incluye iconos de email, Instagram y LinkedIn.">
   <meta name="description" content="Portfolio de Milagros Pardo Ravena, graduada en Marketing.">
 
   <!-- Tipografías (Fontsource vía jsDelivr) -->
@@ -62,6 +62,11 @@
         <div class="folder__content"></div>
       </div>
     </nav>
+
+    <!-- Cerrar la carpeta abierta (aparece al final de su información) -->
+    <button class="folder-close" type="button" aria-label="Cerrar carpeta" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
 
     <nav class="hero__social" aria-label="Contacto y redes">
       <!-- TODO: poner el email real -->
