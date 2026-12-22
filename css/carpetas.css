@@ -326,3 +326,39 @@
 .folder__content .about__skills li:hover::before { transform: scaleX(1); }
 .folder__content .about__skills li { cursor: default; }
 .folder__content .about__skills ul { display: flex; flex-direction: column; align-items: flex-end; }
+
+/* ---------- Très Jolie · interacciones (js/tresjolie.js) ---------- */
+
+/* 1. Tarjetas de joyas en 3D con brillo dorado */
+.folder__content .tj1__cards { perspective: 900px; }
+.folder__content .tj1__cards li {
+  position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.folder__content .tj1__cards li img { transform: translateZ(28px) scale(calc(1 + var(--h, 0) * 0.05)); }
+/* reflejo que sigue al puntero */
+.folder__content .tj1__cards li::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 236, 180, .55), rgba(255, 236, 180, 0) 45%),
+    linear-gradient(115deg, transparent 38%, rgba(246, 194, 78, .45) 50%, transparent 62%) no-repeat;
+  background-size: 100% 100%, 250% 100%;
+  background-position: 0 0, var(--sweep, 160%) 0;
+  mix-blend-mode: soft-light;
+  opacity: var(--h, 0);
+}
+/* brillo que cruza la tarjeta al entrar el puntero */
+.folder__content .tj1__cards li.is-shine::after { animation: tj-sweep .9s ease-out; }
+@keyframes tj-sweep { from { background-position: 0 0, 160% 0; } to { background-position: 0 0, -60% 0; } }
+
+/* 2. Cadenas que se balancean (el giro lo pone el script con transform) */
+.folder__content .tj1__chain, .folder__content .tj2__chainA, .folder__content .tj2__chainB { transform-origin: 50% 0; will-change: transform; }
+
+/* 4. Cifras que cuentan desde cero */
+.folder__content .tj2__stats strong { font-variant-numeric: tabular-nums; }
