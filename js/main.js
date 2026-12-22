@@ -452,3 +452,35 @@ if (canvas) {
   window.scrollFx = { measure, atCover: () => sSmooth < 0.15 && openK < 0 };
   setMode();
 })();
+
+// ---------------------------------------------------------
+// About me · SOFT SKILLS: prepara las letras del título y el orden de la lista,
+// y marca la carpeta como «revelada» cada vez que se abre (para que se repita).
+// ---------------------------------------------------------
+(() => {
+  const skills = document.querySelector('.about__skills');
+  if (!skills) return;
+  const h = skills.querySelector('h3');
+  const text = h.textContent;
+  h.setAttribute('aria-label', text);
+  h.textContent = '';
+  [...text].forEach((c, i) => {
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--i', i);
+    s.textContent = c === ' ' ? '\u00A0' : c;
+    h.appendChild(s);
+  });
+  skills.querySelectorAll('li').forEach((li, i) => {
+    li.style.setProperty('--i', i);
+    li.innerHTML = `<span>${li.textContent}</span>`;
+  });
+  const chapter = skills.closest('.chapter');
+  const watch = () => {
+    const folder = chapter.closest('.folder');
+    chapter.classList.toggle('is-revealed', !!folder && folder.classList.contains('is-open'));
+  };
+  new MutationObserver(watch).observe(document.querySelector('.folders'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  watch();
+})();

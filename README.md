@@ -27,7 +27,7 @@ los iconos suben a la esquina superior derecha y las carpetas entran una tras ot
 
 Abre `index.html` en el navegador.
 
-3. **About me**: foto con una pinza de peluche (el pelo se aparta al pasar el puntero), presentación y soft skills.
+3. **About me**: foto con una pinza de peluche (el pelo se aparta al pasar el puntero), presentación y soft skills (aparecen escalonadas al abrir la carpeta; al pasar el puntero, cada una cambia a cursiva con una línea fina).
 4. **Très Jolie** (2 páginas): marca de joyería impresa en 3D, paleta, isotipo y productos; resultados, campañas y público objetivo.
 5. **StreetXO Dubái** (2 páginas): plan de marketing turístico; estrategia y DAFO.
 6. **Whisky DYC** (2 páginas): análisis de comunicación; campaña «FeDYC Navidad».
