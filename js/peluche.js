@@ -6,7 +6,7 @@
 // sobresalen y dan el halo esponjoso.
 //  · Al pasar el puntero, el pelo se aparta como si pasaras un dedo.
 //  · La pinza se inclina un poco hacia el puntero.
-//  · Una brisa suave mueve las puntas.
+//  · Una brisa con rachas suaves mueve el pelo aunque no la toques.
 // Sin WebGL2 se queda la imagen normal de la pinza.
 // ---------------------------------------------------------
 (() => {
@@ -46,7 +46,10 @@
     float vis = mix(1.0, 0.45, lift * (1.0 - min(fb, 1.0)));
     vec2 d0 = normalize(D + away * fb * 1.6);
     vec2 bend = vec2(0.0, 0.35) + away * fb * 1.8
-              + vec2(sin(uTime * 1.7 + R.x * 0.09 + ph), cos(uTime * 1.3 + R.y * 0.08 - ph)) * uBreeze;
+              // brisa: ondas que recorren la pinza (casi igual en hebras vecinas) + un poco de temblor propio
+              + (vec2(sin(uTime * 1.6 + R.x * 0.035 + R.y * 0.02 + ph * 0.3),
+                      cos(uTime * 1.15 + R.y * 0.03 - R.x * 0.015 + ph * 0.3)) * 0.85
+                 + vec2(sin(uTime * 3.1 + ph), cos(uTime * 2.7 - ph)) * 0.15) * uBreeze;
     vec2 perpD = vec2(-d0.y, d0.x);
     float curl = sin(ph + s * 4.0) * 0.12 * s;
     vec2 P = R + L * vis * (d0 * s + bend * 0.5 * s * s + perpD * curl);
@@ -226,11 +229,12 @@
     gl.uniform2f(uRes, W, H);
     gl.uniform4f(uBrush, sm.bx, sm.by, Math.max(W, H) * 0.16, sm.bw);
     gl.uniform1f(uTime, clock);
-    gl.uniform1f(uBreeze, 0.07);
+    // brisa suave con rachas: sube y baja despacio
+    gl.uniform1f(uBreeze, 0.2 + 0.09 * Math.sin(clock * 0.55) + 0.05 * Math.sin(clock * 1.3 + 1.7));
     gl.uniform1f(uGrow, 0.25 + 0.75 * grow);
     gl.bindVertexArray(vao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, count);
-    wake(ptr.over || sm.bw > 0.01 ? 0 : 33);              // 60 fps al tocarla, 30 fps de brisa
+    wake();                                               // 60 fps mientras se ve la carpeta
   }
   function wake(delay = 0) {
     if (raf) return;
