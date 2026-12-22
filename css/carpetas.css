@@ -288,29 +288,16 @@
 @media (max-width: 820px) { .folder-close { display: none; } }
 
 /* ---------- About me · SOFT SKILLS ----------
-   1. Al abrir la carpeta, el título aparece letra a letra y las habilidades
-      llegan desde la derecha una tras otra (js/main.js añade .is-revealed).
-   2. Al pasar el puntero por una habilidad, cambia a la cursiva serif y una
-      línea fina se dibuja hacia la izquierda desde la palabra. */
+   · Las letras del título se apartan e inclinan al acercar el puntero,
+     con el mismo efecto imán que los puntos del fondo (js/main.js).
+   · Al pasar el puntero por una habilidad, cambia a la cursiva serif y una
+     línea fina se dibuja hacia la izquierda desde la palabra. */
 
-.folder__content .about__skills .ch {
-  display: inline-block;
-  opacity: 0;
-  translate: 0 0.35em;
-  filter: blur(4px);
-  transition: opacity .6s ease, translate .7s cubic-bezier(.2,.7,.2,1), filter .6s ease;
-  transition-delay: calc(0.5s + var(--i) * 45ms);
-}
+.about__skills .ch { display: inline-block; will-change: translate, rotate; }
 .folder__content .about__skills li {
   position: relative;
-  opacity: 0;
-  translate: 2.2vw 0;
   line-height: 1.72vw;                      /* alto fijo: al cambiar de letra la lista no salta */
-  transition: opacity .55s ease, translate .75s cubic-bezier(.2,.7,.2,1);
-  transition-delay: calc(0.95s + var(--i) * 70ms);
 }
-.is-revealed .about__skills .ch { opacity: 1; translate: 0 0; filter: blur(0); }
-.is-revealed .about__skills li { opacity: 1; translate: 0 0; }
 
 /* cambio de tipografía */
 .about__skills li span {

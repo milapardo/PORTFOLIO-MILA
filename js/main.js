@@ -454,8 +454,10 @@ if (canvas) {
 })();
 
 // ---------------------------------------------------------
-// About me · SOFT SKILLS: prepara las letras del título y el orden de la lista,
-// y marca la carpeta como «revelada» cada vez que se abre (para que se repita).
+// About me · SOFT SKILLS
+//  · El título se divide en letras que se apartan del puntero y se inclinan,
+//    como los puntos magnéticos del fondo, y vuelven a su sitio con un rebote.
+//  · Cada habilidad va dentro de un <span> para el cambio a cursiva al pasar el puntero.
 // ---------------------------------------------------------
 (() => {
   const skills = document.querySelector('.about__skills');
@@ -464,23 +466,51 @@ if (canvas) {
   const text = h.textContent;
   h.setAttribute('aria-label', text);
   h.textContent = '';
-  [...text].forEach((c, i) => {
+  const letters = [...text].map((c) => {
     const s = document.createElement('span');
     s.className = 'ch';
     s.setAttribute('aria-hidden', 'true');
-    s.style.setProperty('--i', i);
     s.textContent = c === ' ' ? '\u00A0' : c;
     h.appendChild(s);
+    return { el: s, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 };
   });
-  skills.querySelectorAll('li').forEach((li, i) => {
-    li.style.setProperty('--i', i);
-    li.innerHTML = `<span>${li.textContent}</span>`;
-  });
-  const chapter = skills.closest('.chapter');
-  const watch = () => {
-    const folder = chapter.closest('.folder');
-    chapter.classList.toggle('is-revealed', !!folder && folder.classList.contains('is-open'));
-  };
-  new MutationObserver(watch).observe(document.querySelector('.folders'), { subtree: true, attributes: true, attributeFilter: ['class'] });
-  watch();
+  skills.querySelectorAll('li').forEach((li) => { li.innerHTML = `<span>${li.textContent}</span>`; });
+
+  const ptr = { x: -1e4, y: -1e4 };
+  let raf = 0, centers = null;
+  window.addEventListener('pointermove', (e) => {
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    const r = h.getBoundingClientRect();
+    const pad = r.height * 2.5;
+    if (r.width && e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad) wake();
+  }, { passive: true });
+
+  function step() {
+    raf = 0;
+    const size = parseFloat(getComputedStyle(h).fontSize) || 40;
+    const R = size * 1.6;            // alcance del imán
+    const PUSH = size * 0.32;        // cuánto se apartan como máximo
+    const TILT = 16;                 // grados de inclinación como máximo
+    let moving = false;
+    letters.forEach((l) => {
+      // centro de la letra sin su desplazamiento actual
+      const b = l.el.getBoundingClientRect();
+      const cx = b.left + b.width / 2 - l.x, cy = b.top + b.height / 2 - l.y;
+      const dx = cx - ptr.x, dy = cy - ptr.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const f = Math.exp(-(d * d) / (R * R));
+      const tx = (dx / d) * PUSH * f, ty = (dy / d) * PUSH * f * 0.8;
+      const tr = Math.max(-1, Math.min(1, dx / R)) * TILT * f;
+      // muelle con un poco de rebote
+      l.vx = (l.vx + (tx - l.x) * 0.16) * 0.72;
+      l.vy = (l.vy + (ty - l.y) * 0.16) * 0.72;
+      l.vr = (l.vr + (tr - l.r) * 0.16) * 0.72;
+      l.x += l.vx; l.y += l.vy; l.r += l.vr;
+      l.el.style.translate = `${l.x.toFixed(2)}px ${l.y.toFixed(2)}px`;
+      l.el.style.rotate = `${l.r.toFixed(2)}deg`;
+      if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(l.vr) > 0.02 || Math.abs(tx - l.x) + Math.abs(ty - l.y) + Math.abs(tr - l.r) > 0.05) moving = true;
+    });
+    if (moving) wake();
+  }
+  function wake() { if (!raf) raf = requestAnimationFrame(step); }
 })();
