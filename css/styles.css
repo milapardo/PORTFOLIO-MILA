@@ -163,6 +163,11 @@ html, body {
 .folder__label {
   position: absolute;
   z-index: 2;
+  /* la pestaña tiene su propio fondo con su forma: el contenido que pasa por detrás no asoma */
+  background: inherit;
+  background-size: auto;
+  -webkit-mask: var(--tab) 0 0 / 100% calc(100% + 1px) no-repeat;
+          mask: var(--tab) 0 0 / 100% calc(100% + 1px) no-repeat;
   color: inherit;
   text-decoration: none;
   top: 0;

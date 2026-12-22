@@ -58,7 +58,7 @@
 .chapter__tab i { font-style: italic; }
 .page { display: flex; flex-direction: column; gap: 22px; padding-top: 8px; }
 .page + .page { margin-top: 56px; }
-.page .deco, .about__vline, .about__hline { display: none; }
+.page .deco, .about__vline, .about__hline, .tj-chain { display: none; }
 
 .about__photo { position: relative; width: 78%; margin: 40px auto 8px; background: #F2F0DC; padding: 14px; rotate: 3deg; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
 .about__photo > img:first-child { background: #fff; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center bottom; }
@@ -196,7 +196,10 @@
 .folder__content .tj1__cards li { aspect-ratio: auto; padding: 1.4vw; border-radius: 0.7vw; }
 .folder__content .tj1__cards strong { font-size: 1.7vw; }
 .folder__content .tj1__cards span { font-size: max(8px, 0.68vw); margin-top: .4vh; }
-.folder__content .tj-chain { left: 0; top: 0; width: 100%; height: 100%; }
+.folder__content .chapter--tj { position: relative; }
+/* la cadena cubre la mitad derecha de las dos páginas a la vez, para que sea continua */
+.folder__content .chapter--tj > .tj-chain { display: block; position: absolute; left: 58%; top: 0; width: 44%; height: 200vh; height: 200svh; z-index: 0; pointer-events: none; }
+.folder__content .tj1__cards, .folder__content .tj2__rings, .folder__content .tj2__target, .folder__content .tj2__stats { z-index: 1; }
 
 /* Très Jolie · página 2 (pantalla 5) */
 .folder__content .tj2 > .kicker { left: 3.6vw; top: 10vh; }
