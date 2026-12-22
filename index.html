@@ -4,15 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Milagros Pardo Ravena — Portfolio</title>
-  <meta name="claude:search" content="Portfolio personal de marketing con un gran nombre en tipografía serif granate sobre fondo crema con trama de puntos magnética. Al hacer scroll, el nombre se encoge hasta la cabecera y entran, una tras otra, carpetas de colores con pestaña que dan paso a las secciones y proyectos. Incluye iconos de email, Instagram y LinkedIn.">
+  <meta name="claude:search" content="Portfolio personal de marketing con un gran nombre en tipografía serif granate sobre fondo crema con trama de puntos magnética. Al hacer scroll, el nombre se encoge hasta la cabecera y entran, una tras otra, carpetas de colores con pestaña. Seguir bajando abre cada carpeta como un archivador: sobre mí, y los proyectos Très Jolie (joyería), StreetXO Dubái y Whisky DYC, con fotos, cifras y campañas. Incluye iconos de email, Instagram y LinkedIn.">
   <meta name="description" content="Portfolio de Milagros Pardo Ravena, graduada en Marketing.">
 
   <!-- Tipografías (Fontsource vía jsDelivr) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/400.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/400-italic.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/raleway@5/300.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-serif-display@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/italiana@5/400.css">
 
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/carpetas.css">
 </head>
 <body>
 
@@ -36,23 +41,26 @@
 
     <!-- PANTALLA 2 · Carpetas (entran una tras otra al hacer scroll) -->
     <nav class="folders" aria-label="Secciones">
-      <!-- TODO: enlazar cada carpeta a su sección -->
-      <a class="folder" href="#about-me" style="--c: var(--folder-blue); --t: var(--cream); --x: 65.25vw; --y: 41.8%;">
-        <span class="folder__label">ABOUT ME</span>
+      <div class="folder" style="--c: var(--folder-blue); --t: var(--cream); --x: 65.25vw; --y: 41.8%;">
+        <a class="folder__label" href="#about-me">ABOUT ME</a>
         <span class="folder__body" aria-hidden="true"></span>
-      </a>
-      <a class="folder" href="#tres-jolie" style="--c: #F2F0DC; --t: var(--folder-blue); --x: 52.9vw;  --y: 50.4%;">
-        <span class="folder__label">Très Jolie</span>
+        <div class="folder__content"></div>
+      </div>
+      <div class="folder" style="--c: #F2F0DC; --t: var(--folder-blue); --x: 52.9vw;  --y: 50.4%;">
+        <a class="folder__label" href="#tres-jolie">Très Jolie</a>
         <span class="folder__body" aria-hidden="true"></span>
-      </a>
-      <a class="folder" href="#streetxo" style="--c: var(--wine);  --t: var(--cream); --x: 76.4vw;  --y: 58.9%;">
-        <span class="folder__label">STREET<i>XO</i></span>
+        <div class="folder__content"></div>
+      </div>
+      <div class="folder" data-dark="true" style="--c: var(--wine);  --t: var(--cream); --x: 76.4vw;  --y: 58.9%;">
+        <a class="folder__label" href="#streetxo">STREET<i>XO</i></a>
         <span class="folder__body" aria-hidden="true"></span>
-      </a>
-      <a class="folder" href="#whisky-dyc" style="--c: var(--lilac); --t: var(--wine);  --x: 46.1vw;  --y: 67.5%;">
-        <span class="folder__label">Whisky DYC</span>
+        <div class="folder__content"></div>
+      </div>
+      <div class="folder" style="--c: var(--lilac); --t: var(--wine);  --x: 46.1vw;  --y: 67.5%;">
+        <a class="folder__label" href="#whisky-dyc">Whisky DYC</a>
         <span class="folder__body" aria-hidden="true"></span>
-      </a>
+        <div class="folder__content"></div>
+      </div>
     </nav>
 
     <nav class="hero__social" aria-label="Contacto y redes">
@@ -60,29 +68,192 @@
       <a href="mailto:hola@ejemplo.com" aria-label="Enviar un email">
         <svg viewBox="0 0 48 32" aria-hidden="true">
           <path d="M0 0h48v32H0z" fill="currentColor"/>
-          <path d="M2 2l22 17L46 2M2 30l16-14M46 30L30 16" fill="none" stroke="var(--bg)" stroke-width="2"/>
+          <path d="M2 2l22 17L46 2M2 30l16-14M46 30L30 16" fill="none" stroke="var(--icon-in, var(--bg))" stroke-width="2"/>
         </svg>
       </a>
       <!-- TODO: poner el enlace real de Instagram -->
       <a href="#" target="_blank" rel="noopener" aria-label="Instagram">
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="10" fill="currentColor"/>
-          <circle cx="20" cy="21" r="8" fill="none" stroke="var(--bg)" stroke-width="3.5"/>
-          <circle cx="31" cy="9.5" r="2.2" fill="var(--bg)"/>
+          <circle cx="20" cy="21" r="8" fill="none" stroke="var(--icon-in, var(--bg))" stroke-width="3.5"/>
+          <circle cx="31" cy="9.5" r="2.2" fill="var(--icon-in, var(--bg))"/>
         </svg>
       </a>
       <!-- TODO: poner el enlace real de LinkedIn -->
       <a href="#" target="_blank" rel="noopener" aria-label="LinkedIn">
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="3" fill="currentColor"/>
-          <rect x="7" y="15" width="6" height="18" fill="var(--bg)"/>
-          <circle cx="10" cy="9" r="3.4" fill="var(--bg)"/>
-          <path d="M17 15h5.6v2.6c1-1.8 3-3.1 5.8-3.1 4.6 0 6.6 2.9 6.6 7.8V33h-6V23.3c0-2.4-.8-3.9-2.9-3.9-2.2 0-3.1 1.6-3.1 3.9V33h-6z" fill="var(--bg)"/>
+          <rect x="7" y="15" width="6" height="18" fill="var(--icon-in, var(--bg))"/>
+          <circle cx="10" cy="9" r="3.4" fill="var(--icon-in, var(--bg))"/>
+          <path d="M17 15h5.6v2.6c1-1.8 3-3.1 5.8-3.1 4.6 0 6.6 2.9 6.6 7.8V33h-6V23.3c0-2.4-.8-3.9-2.9-3.9-2.2 0-3.1 1.6-3.1 3.9V33h-6z" fill="var(--icon-in, var(--bg))"/>
         </svg>
       </a>
     </nav>
   </div>
   </main>
+
+  <!-- PANTALLAS 3–9 · Contenido de las carpetas
+       En ordenador, js/main.js mete cada capítulo dentro de su carpeta y lo
+       mueve con el scroll (archivador). En móvil se leen aquí, uno debajo de otro. -->
+  <div class="chapters">
+
+    <!-- 3 · ABOUT ME -->
+    <section class="chapter chapter--about" id="about-me" data-folder="0" aria-labelledby="t-about">
+      <h2 class="chapter__tab" id="t-about">ABOUT ME</h2>
+      <div class="page">
+        <span class="deco about__vline" aria-hidden="true"></span>
+        <span class="deco about__hline" aria-hidden="true"></span>
+        <figure class="about__photo">
+          <img src="img/about-foto.webp" alt="Milagros Pardo Ravena sonriendo con la beca de graduación de la UFV">
+          <img class="about__clip" src="img/about-pinza.webp" alt="" aria-hidden="true">
+        </figure>
+        <p class="about__text">Profesional con gran interés en adquirir experiencia y desarrollarme en el ámbito laboral, poniendo en práctica los conocimientos adquiridos durante mi formación académica. Destaco por mi capacidad de organización, adaptación y aprendizaje, así como por mi actitud proactiva y compromiso. Me considero una persona con iniciativa, motivación y ganas de seguir creciendo profesionalmente.</p>
+        <div class="about__skills">
+          <h3>SOFT SKILLS</h3>
+          <ul>
+            <li>Comunicación</li><li>Responsabilidad</li><li>Atención al detalle</li>
+            <li>Pensamiento estratégico</li><li>Organización</li><li>Trabajo en equipo</li>
+            <li>Creatividad</li><li>Adaptabilidad</li><li>Gestión del tiempo</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4–5 · TRÈS JOLIE -->
+    <section class="chapter chapter--tj" id="tres-jolie" data-folder="1" aria-labelledby="t-tj">
+      <h2 class="chapter__tab" id="t-tj">Très Jolie</h2>
+
+      <div class="page tj1">
+        <img class="deco tj1__chain" src="img/tj-cadena.webp" alt="" aria-hidden="true">
+        <div class="tj1__intro">
+          <p class="kicker">Trabajo Fin de Grado <span>·</span> Plan de marketing</p>
+          <h3 class="tj1__title">Très jolie</h3>
+          <p class="tj1__sub">Algo más que accesorios</p>
+          <p class="body tj1__text">Plan de marketing para lanzar una marca madrileña de joyería impresa en 3D: piezas de diseño propio, personalizables en color, tamaño y piedras, y fabricadas con PLA y otros materiales sostenibles. Una alternativa al fast fashion, con tienda en la calle del Conde de Romanones.</p>
+          <p class="kicker tj1__label">Paleta</p>
+          <ul class="tj1__palette">
+            <li style="--sw:#500711">#500711</li><li style="--sw:#E89AB4">#E89AB4</li>
+            <li style="--sw:#B5121B">#B5121B</li><li style="--sw:#F6C24E">#F6C24E</li>
+          </ul>
+          <div class="tj1__iso">
+            <img src="img/tj-logo.webp" alt="Isotipo de Très Jolie: una T y una J entrelazadas">
+            <p><strong>Isotipo</strong><span>Las iniciales T y J entrelazadas</span></p>
+          </div>
+        </div>
+        <ul class="tj1__cards">
+          <li class="pink"><img src="img/tj-anillo.webp" alt="Anillo dorado con piedra"><strong>Anillos</strong><span>desde 15,99 €</span></li>
+          <li class="yellow"><img src="img/tj-brazalete.webp" alt="Brazalete dorado texturizado"><strong>Brazaletes</strong><span>desde 35,99 €</span></li>
+          <li class="yellow"><img src="img/tj-collar.webp" alt="Collar dorado con colgante orgánico"><strong>Collares</strong><span>desde 45,99 €</span></li>
+          <li class="pink"><img src="img/tj-pendientes.webp" alt="Pendientes dorados con textura ondulada"><strong>Pendientes</strong><span>desde 29,99 €</span></li>
+        </ul>
+      </div>
+
+      <div class="page tj2">
+        <img class="deco tj2__chainA" src="img/tj-cadena.webp" alt="" aria-hidden="true">
+        <img class="deco tj2__chainB" src="img/tj-cadena.webp" alt="" aria-hidden="true">
+        <img class="deco tj2__rings" src="img/tj-anillos.webp" alt="" aria-hidden="true">
+        <p class="kicker">Trabajo Fin de Grado <span>·</span> Plan de marketing</p>
+        <h3 class="display tj2__title">Del diseño a la tienda</h3>
+        <ul class="stats tj2__stats">
+          <li><strong>600</strong><span>leads en el primer semestre</span></li>
+          <li><strong>40 %</strong><span>de clientes que repiten en el segundo semestre</span></li>
+          <li><strong>330.000 €</strong><span>en ventas en tienda física el primer año</span></li>
+          <li><strong>28.700 €</strong><span>de inversión en marketing en 2026, hasta 41.400 € en 2028</span></li>
+        </ul>
+        <ul class="tj2__media">
+          <li><img src="img/tj-meta.webp" alt="Anuncio de Très Jolie para el Día de la Madre"><strong>Meta Ads</strong><span>Campaña del Día de la Madre</span></li>
+          <li><img src="img/tj-vaso.webp" alt="Vaso de café con el logotipo de Très Jolie"><strong>Eventos</strong><span>Vaso de marca para la experiencia en tienda</span></li>
+          <li><img src="img/tj-tote.webp" alt="Tote bag blanca con el logotipo de Très Jolie"><strong>Merchandising</strong><span>Tote bag con el logotipo</span></li>
+        </ul>
+        <div class="tj2__target">
+          <p class="kicker">Público objetivo</p>
+          <h4>Cliente I</h4>
+          <p>Jóvenes de 14 a 34 años. Siguen las tendencias, buscan diseños únicos y compran online.</p>
+          <h4>Cliente II</h4>
+          <p>Adultas de 34 a 54 años. Valoran el consumo responsable y el comercio local, y prefieren comprar en tienda.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6–7 · STREETXO -->
+    <section class="chapter chapter--sx" id="streetxo" data-folder="2" aria-labelledby="t-sx">
+      <h2 class="chapter__tab" id="t-sx">STREET<i>XO</i></h2>
+
+      <div class="page sx1">
+        <div class="sx1__intro">
+          <p class="kicker">Turismo urbano <span>·</span> Marketing turístico</p>
+          <h3 class="display sx1__title">StreetXO<br>Dubái</h3>
+          <p class="body">Plan de marketing para llevar StreetXO —el concepto canalla y de fusión asiática de Dabiz Muñoz— a Dubái, una ciudad que apuesta por el arte urbano para atraer a un público joven, creativo y con alto poder adquisitivo.</p>
+          <p class="tags">Proyecto grupal <span>·</span> PESTEL · DAFO · Buyer persona · Contenidos · Afiliación</p>
+          <ul class="stats sx1__stats">
+            <li><strong>29.420 M€</strong><span>Presupuesto anual de promoción turística de Dubái</span></li>
+            <li><strong>150.291</strong><span>Habitaciones de hotel en la ciudad</span></li>
+            <li><strong>6</strong><span>Episodios de una docuserie sobre el chef</span></li>
+          </ul>
+        </div>
+        <img class="sx1__arch" src="img/sx-local.webp" alt="Interior de un restaurante StreetXO con barra roja y estructuras metálicas">
+        <img class="deco sx1__gold" src="img/sx-guindilla-oro.webp" alt="" aria-hidden="true">
+        <img class="deco sx1__chili" src="img/sx-guindilla.webp" alt="" aria-hidden="true">
+      </div>
+
+      <div class="page sx2">
+        <img class="deco sx2__lobster" src="img/sx-bogavante.webp" alt="" aria-hidden="true">
+        <p class="kicker">La estrategia</p>
+        <h3 class="display sx2__title">Una experiencia que se recuerda</h3>
+        <ol class="sx2__steps">
+          <li><span>01</span><h4>Buyer persona</h4><p>Javier, 40 años: empresario de telecomunicaciones, viajero frecuente y foodie premium. Busca calidad, innovación y autenticidad, y está dispuesto a pagar por ello.</p></li>
+          <li><span>02</span><h4>Marketing de contenidos</h4><p>Docuserie de 6 episodios en Netflix: los orígenes del chef, DiverXO, su primera estrella Michelin y por qué StreetXO llega a Dubái.</p></li>
+          <li><span>03</span><h4>Marketing de afiliación</h4><p>Dos experiencias Smartbox: menú Standard por 180 € y Premium por 740 €, con noche de hotel incluida.</p></li>
+        </ol>
+        <div class="sx2__dafo">
+          <p class="kicker">DAFO</p>
+          <ul>
+            <li><h4>Fortalezas</h4><p>Innovación constante y una experiencia única</p></li>
+            <li><h4>Oportunidades</h4><p>Un mercado nuevo y marketing experiencial</p></li>
+            <li><h4>Debilidades</h4><p>Lista de espera y aforo limitado</p></li>
+            <li><h4>Amenazas</h4><p>Competencia intensa: Zuma, Nobu, La Petite Maison</p></li>
+          </ul>
+          <img src="img/sx-bar.webp" alt="Barra iluminada en rojo de StreetXO">
+        </div>
+      </div>
+    </section>
+
+    <!-- 8–9 · WHISKY DYC -->
+    <section class="chapter chapter--dyc" id="whisky-dyc" data-folder="3" aria-labelledby="t-dyc">
+      <h2 class="chapter__tab" id="t-dyc">Whisky DYC</h2>
+
+      <div class="page dyc1">
+        <div class="dyc1__intro">
+          <p class="kicker">Proyecto transversal <span>·</span> Estrategias de comunicación</p>
+          <h3 class="display dyc1__title">Cuidemos<br>lo que somos</h3>
+          <p class="dyc1__brand">DYC Whisky</p>
+          <p class="body">Análisis de la comunicación histórica de DYC —de las campañas «Gente sin complejos» y «Orgullosos de lo que somos» a sus visitas y catas en la destilería— y propuesta de una campaña navideña 360º junto a Estopa: «FeDYC Navidad».</p>
+          <p class="tags">Proyecto grupal <span>·</span> Estrategia · Campaña · Plan de medios</p>
+          <ul class="stats dyc1__stats">
+            <li><strong>+10.000 €</strong><span>Subasta de la primera botella de DYC 20, convertida en pieza de coleccionista</span></li>
+            <li><strong>1963</strong><span>Primera campaña de DYC, en formato teaser</span></li>
+            <li><strong>5 h</strong><span>Experiencia exclusiva en la destilería</span></li>
+          </ul>
+        </div>
+        <img class="dyc1__arch" src="img/dyc-bosque.webp" alt="Botella de DYC Doble Roble y un vaso con hielo sobre hojas en un bosque">
+        <img class="dyc1__circle" src="img/dyc-15.webp" alt="Botella de DYC 15 años sobre fondo de madera tallada">
+      </div>
+
+      <div class="page dyc2">
+        <p class="kicker">La propuesta</p>
+        <h3 class="display dyc2__title">FeDYC Navidad</h3>
+        <p class="body dyc2__text">Una canción de Navidad con Estopa como eje de una campaña en cuatro medios, para acercar DYC a su público y asociar la marca con los momentos que más disfruta.</p>
+        <ol class="dyc2__media">
+          <li><img src="img/dyc-revistas.webp" alt="Reportaje «Nuestro whisky» con botellas de DYC"><h4><span>01</span>Revistas</h4><p>Un reportaje en Pronto sobre la calidad y el kilómetro cero de DYC.</p></li>
+          <li><img src="img/dyc-redes.webp" alt="Cartel «Celebremos lo que somos» con un hombre de jersey rojo"><h4><span>02</span>Redes sociales</h4><p>Videoclip navideño en YouTube, amplificado en Instagram y TikTok.</p></li>
+          <li><img src="img/dyc-radio.webp" alt="Micrófono frente a un cartel luminoso de On Air"><h4><span>03</span>Radio</h4><p>El estribillo suena tras cada gol de LaLiga: celebración = DYC.</p></li>
+          <li><img src="img/dyc-exterior.webp" alt="Lona publicitaria de DYC en un edificio de la ciudad"><h4><span>04</span>Exterior</h4><p>Marquesinas y lonas en grandes ciudades con QR al vídeo.</p></li>
+        </ol>
+        <blockquote class="dyc2__quote">«Queremos estar lo más cerca posible de uno de los públicos que más nos consume.»</blockquote>
+      </div>
+    </section>
+
+  </div>
 
   <script src="js/main.js"></script>
 </body>

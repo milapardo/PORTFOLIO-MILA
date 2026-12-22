@@ -7,7 +7,9 @@ Portfolio web de **Milagros Pardo Ravena**, graduada en Marketing.
 ```
 index.html        Página principal
 css/styles.css    Estilos (colores y tipografías en :root)
-js/main.js        Animaciones, ajuste del nombre y puntos magnéticos
+css/carpetas.css  Contenido de las carpetas (pantallas 3–9)
+js/main.js        Animaciones, puntos magnéticos y recorrido con el scroll
+img/              Fotos y renders de los proyectos
 disenos/          Prototipos de cada pantalla
 ```
 
@@ -23,3 +25,12 @@ los iconos suben a la esquina superior derecha y las carpetas entran una tras ot
 ## Ver la web en local
 
 Abre `index.html` en el navegador.
+
+3. **About me**: foto con pinza, presentación y soft skills.
+4. **Très Jolie** (2 páginas): marca de joyería impresa en 3D, paleta, isotipo y productos; resultados, campañas y público objetivo.
+5. **StreetXO Dubái** (2 páginas): plan de marketing turístico; estrategia y DAFO.
+6. **Whisky DYC** (2 páginas): análisis de comunicación; campaña «FeDYC Navidad».
+
+En ordenador, todo es un archivador que se recorre con el scroll: cada carpeta sube y se abre,
+las ya vistas quedan apiladas arriba como pestañas y las siguientes esperan abajo.
+Clic en una pestaña para ir directamente a esa carpeta. En móvil, los proyectos se leen uno debajo de otro.

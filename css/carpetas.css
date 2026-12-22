@@ -1,0 +1,255 @@
+/* =========================================================
+   Pantallas 3–9 · Contenido de las carpetas
+   - Estilos base: lectura en móvil (un capítulo debajo de otro).
+   - Estilos ".folder__content …": ordenador, cada página ocupa una pantalla
+     y se coloca como en los diseños (posiciones en vw / vh).
+   ========================================================= */
+
+:root {
+  --tj-dark: #500711;
+  --tj-red:  #B5121B;
+  --sx-pink: #F0899B;
+  --dyc-ink: #2B1D1A;
+  --dyc-mute:#8A5A50;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --serif-b: "DM Serif Display", Georgia, serif;
+  --display: "Italiana", "Instrument Serif", serif;
+}
+
+/* ---------- Tipografía común ---------- */
+
+.chapter h3, .chapter h4, .chapter p, .chapter ul, .chapter ol, .chapter figure, .chapter blockquote { margin: 0; }
+.chapter ul, .chapter ol { list-style: none; padding: 0; }
+.chapter img { display: block; max-width: 100%; }
+.kicker {
+  font: 500 11px/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kicker span { margin: 0 0.6em; }
+.display { font: 400 44px/0.95 var(--display); letter-spacing: -0.01em; }
+.body { font: 400 15px/1.6 var(--sans); }
+.tags { font: 400 11px/1.4 var(--sans); opacity: 0.85; }
+.stats { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
+.stats strong { display: block; font: 400 clamp(20px, 6vw, 28px)/1 var(--serif-b); white-space: nowrap; }
+.stats span { display: block; margin-top: 8px; font: 400 11px/1.35 var(--sans); }
+.chapter h4 { font: 400 22px/1.1 var(--serif-b); }
+
+.chapter--about { --c: var(--folder-blue); color: var(--cream); }
+.chapter--tj    { --c: #F2F0DC; color: var(--tj-dark); }
+.chapter--sx    { --c: var(--wine); color: var(--cream); }
+.chapter--dyc   { --c: var(--lilac); color: var(--dyc-ink); }
+
+/* ---------- Móvil: capítulos en vertical ---------- */
+
+.chapters { position: relative; z-index: 1; }
+.chapter {
+  background: var(--c);
+  padding: 0 22px 64px;
+  overflow: hidden;
+}
+.chapter__tab {
+  margin: 0 -22px 32px;
+  padding: 18px 22px 14px;
+  font: 400 26px/1 var(--serif);
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+}
+.chapter__tab i { font-style: italic; }
+.page { display: flex; flex-direction: column; gap: 22px; padding-top: 8px; }
+.page + .page { margin-top: 56px; }
+.page .deco, .about__vline, .about__hline { display: none; }
+
+.about__photo { position: relative; width: 78%; margin: 40px auto 8px; background: #F2F0DC; padding: 14px; rotate: 3deg; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+.about__photo img:first-child { background: #fff; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center bottom; }
+.about__clip { position: absolute; top: -48px; left: 32%; width: 34%; }
+.about__text { font: 400 17px/1.5 var(--serif); text-align: justify; }
+.about__skills h3 { font: italic 400 30px/1 var(--serif); margin-bottom: 12px; }
+.about__skills li { font: 400 15px/1.6 var(--sans); }
+
+.tj1__title { font: 400 64px/0.9 var(--serif-b); margin: 10px 0 14px; }
+.tj1__sub { font: italic 400 26px/1.1 var(--serif); color: var(--tj-red); margin-bottom: 14px; }
+.tj1__label { margin: 26px 0 12px; }
+.tj1__palette { display: flex; gap: 18px; }
+.tj1__palette li { font: 500 9px/1 var(--sans); }
+.tj1__palette li::before { content: ""; display: block; width: 44px; height: 44px; border-radius: 50%; background: var(--sw); margin-bottom: 8px; }
+.tj1__iso { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.tj1__iso img { width: 64px; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.tj1__iso strong { display: block; font: 400 17px/1.2 var(--serif-b); }
+.tj1__iso span { font: 400 11px/1.3 var(--sans); }
+.tj1__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tj1__cards li { border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 0.72; box-shadow: 0 6px 14px rgba(80,7,17,.15); }
+.tj1__cards li.pink { background: #FBE1E9; }
+.tj1__cards li.yellow { background: #FBF0C9; }
+.tj1__cards img { flex: 1; min-height: 0; width: 100%; object-fit: contain; margin-bottom: 8px; }
+.tj1__cards strong { font: 400 20px/1.1 var(--serif-b); }
+.tj1__cards span { font: 500 10px/1.4 var(--sans); color: var(--tj-red); }
+
+.tj2__title { color: var(--tj-red); margin: 8px 0 6px; }
+.tj2__stats { --n: 2; color: var(--tj-dark); padding-bottom: 22px; border-bottom: 1px solid rgba(181,18,27,.5); }
+.tj2__stats span { color: var(--tj-red); }
+.tj2__media { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.tj2__media img { width: 100%; aspect-ratio: 0.68; object-fit: cover; border-radius: 4px; margin-bottom: 8px; }
+.tj2__media strong { display: block; font: 400 16px/1.1 var(--serif-b); }
+.tj2__media span { font: 400 10px/1.35 var(--sans); color: var(--tj-red); }
+.tj2__target h4 { color: #8F1020; margin: 14px 0 6px; }
+.tj2__target p:not(.kicker) { font: 400 13px/1.5 var(--sans); color: var(--tj-red); }
+
+.sx1__title, .sx2__title { margin: 12px 0 4px; }
+.sx1__intro { display: flex; flex-direction: column; gap: 18px; }
+.sx1__stats { padding-top: 18px; border-top: 1px solid rgba(245,244,223,.35); }
+.sx1__arch { width: 70%; margin: 12px auto 0; aspect-ratio: 0.42; object-fit: cover; border-radius: 999px; }
+.sx2 .kicker { color: var(--sx-pink); }
+.sx2__steps { display: grid; gap: 26px; }
+.sx2__steps span { font: 400 18px/1 var(--serif-b); color: #E2475A; }
+.sx2__steps h4 { margin: 4px 0 10px; font-size: 26px; }
+.sx2__steps p, .sx2__dafo p:not(.kicker) { font: 400 14px/1.55 var(--sans); }
+.sx2__dafo { display: grid; gap: 14px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.15); }
+.sx2__dafo ul { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.sx2__dafo p:not(.kicker) { opacity: .75; }
+.sx2__dafo img { border-radius: 6px; }
+
+.dyc1__intro { display: flex; flex-direction: column; gap: 16px; }
+.dyc1 .kicker, .dyc1 .tags { color: var(--dyc-mute); }
+.dyc1__brand { font: 400 26px/1 var(--serif-b); color: var(--wine); }
+.dyc1__stats { padding-top: 18px; border-top: 1px solid rgba(126,20,36,.3); }
+.dyc1__stats strong { color: var(--wine); }
+.dyc1__arch { width: 82%; margin: 12px auto 0; aspect-ratio: 0.58; object-fit: cover; border-radius: 999px 999px 8px 8px; }
+.dyc1__circle { width: 40%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: -22% 0 0 4%; position: relative; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.dyc2__title { color: var(--wine); }
+.dyc2__text { color: var(--wine); }
+.dyc2__media { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; color: var(--wine); }
+.dyc2__media img { width: 100%; aspect-ratio: 1.16; object-fit: cover; border-radius: 6px; }
+.dyc2__media h4 { font: 500 19px/1.2 var(--sans); margin: 12px 0 6px; }
+.dyc2__media h4 span { font: 400 14px/1 var(--serif); margin-right: 12px; }
+.dyc2__media p { font: 400 12px/1.45 var(--sans); }
+.dyc2__quote { font: italic 400 22px/1.25 var(--serif); color: var(--wine); }
+
+/* =========================================================
+   Ordenador: dentro de las carpetas (js/main.js las mueve aquí)
+   ========================================================= */
+
+.folder__content {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  z-index: 1;
+  opacity: var(--co, 0);
+  pointer-events: none;
+  color: var(--t);
+}
+.folder.is-open .folder__content { pointer-events: auto; }
+.folder__content .chapter { background: none; padding: 0; overflow: visible; }
+.folder__content .chapter__tab { display: none; }
+.folder__content .page {
+  display: block;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.folder__content .page .deco { display: block; position: absolute; pointer-events: none; }
+.folder__content .page > *,
+.folder__content [class*="__intro"] { position: absolute; }
+.folder__content .kicker { font-size: max(9px, 0.74vw); }
+.folder__content .display { font-size: 6.4vw; }
+.folder__content .body { font-size: max(11px, 0.98vw); line-height: 1.6; text-align: justify; }
+.folder__content .tags { font-size: max(9px, 0.72vw); }
+.folder__content .stats strong { font-size: 2.45vw; }
+.folder__content .stats span { font-size: max(9px, 0.76vw); margin-top: 1vh; }
+.folder__content .stats { gap: 1.6vw; }
+
+/* About me (pantalla 3) */
+.folder__content .about__vline { display: block; left: 3.3vw; top: 12vh; bottom: 12vh; width: 1px; background: rgba(245,244,223,.55); }
+.folder__content .about__hline { display: block; left: 0; right: 0; top: 43.3vh; height: 1px; background: rgba(245,244,223,.55); }
+.folder__content .about__photo { left: 3.4vw; top: 23vh; width: 28vw; margin: 0; padding: 1.5vw; z-index: 1; rotate: 3.5deg; box-shadow: 0 1.2vw 2.4vw rgba(0,0,0,.35); }
+.folder__content .about__photo img:first-child { aspect-ratio: auto; height: 46vh; object-position: center bottom; }
+.folder__content .about__clip { top: -7vw; left: 30%; width: 12vw; rotate: -3deg; }
+.folder__content .about__text { left: 34vw; top: 46.2vh; width: 39vw; font-size: 1.16vw; line-height: 1.45; }
+.folder__content .about__skills { right: 2.4vw; top: 37.5vh; text-align: right; }
+.folder__content .about__skills h3 { font-size: 3vw; margin-bottom: 3vh; }
+.folder__content .about__skills li { font-size: 1.2vw; line-height: 1.43; }
+
+/* Très Jolie · página 1 (pantalla 4) */
+.folder__content .tj1__intro { left: 3.6vw; top: 21vh; width: 30vw; }
+.folder__content .tj1__title { white-space: nowrap; }
+.folder__content .tj1__title { font-size: 7.7vw; margin: 2.5vh 0 2.4vh; letter-spacing: -0.01em; }
+.folder__content .tj1__sub { font-size: 2.5vw; margin-bottom: 2.4vh; }
+.folder__content .tj1__label { margin: 7vh 0 1.6vh; }
+.folder__content .tj1__palette { gap: 2.6vw; }
+.folder__content .tj1__palette li { font-size: max(8px, 0.55vw); }
+.folder__content .tj1__palette li::before { width: 3.8vw; height: 3.8vw; margin-bottom: 1.2vh; }
+.folder__content .tj1__iso { margin-top: 4vh; gap: 2vw; }
+.folder__content .tj1__iso img { width: 5.9vw; }
+.folder__content .tj1__iso strong { font-size: 1.2vw; }
+.folder__content .tj1__iso span { font-size: max(8px, 0.66vw); }
+.folder__content .tj1__cards { left: 41.4vw; top: 22vh; grid-template-columns: repeat(2, 15.1vw); grid-auto-rows: 30.2vh; gap: 1.3vh 0.9vw; z-index: 1; }
+.folder__content .tj1__cards li { aspect-ratio: auto; padding: 1.4vw; border-radius: 0.7vw; }
+.folder__content .tj1__cards strong { font-size: 1.7vw; }
+.folder__content .tj1__cards span { font-size: max(8px, 0.68vw); margin-top: .4vh; }
+.folder__content .tj1__chain { left: 70vw; top: 16vh; width: 32vw; rotate: -10deg; }
+
+/* Très Jolie · página 2 (pantalla 5) */
+.folder__content .tj2 > .kicker { left: 3.6vw; top: 10vh; }
+.folder__content .tj2__title { left: 3.6vw; top: 14.5vh; font-size: 5.7vw; margin: 0; }
+.folder__content .tj2__stats { --n: 4; left: 4.2vw; top: 27vh; width: 67vw; padding-bottom: 5vh; }
+.folder__content .tj2__media { left: 4.9vw; top: 43vh; display: flex; gap: 2.2vw; }
+.folder__content .tj2__media li { width: 12.1vw; }
+.folder__content .tj2__media li:first-child { width: 10vw; }
+.folder__content .tj2__media img { aspect-ratio: auto; height: 24.8vh; margin-bottom: 1.8vh; }
+.folder__content .tj2__media strong { font-size: 1.36vw; }
+.folder__content .tj2__media span { font-size: max(8px, 0.72vw); }
+.folder__content .tj2__target { left: 46.2vw; top: 42.5vh; width: 23vw; }
+.folder__content .tj2__target h4 { font-size: 1.75vw; margin: 2vh 0 1vh; }
+.folder__content .tj2__target p:not(.kicker) { font-size: max(9px, 0.8vw); }
+.folder__content .tj2__chainA { left: 83vw; top: -14vh; width: 15vw; rotate: -58deg; }
+.folder__content .tj2__chainB { left: 72vw; top: 20vh; width: 27vw; rotate: -32deg; }
+.folder__content .tj2__rings { left: 67vw; top: 56vh; width: 20vw; }
+
+/* StreetXO · página 1 (pantalla 6) */
+.folder__content .sx1__intro { left: 3.6vw; top: 28vh; width: 32vw; gap: 0; }
+.folder__content .sx1__title { font-size: 7.3vw; line-height: 0.92; margin: 2.6vh 0 4.4vh; }
+.folder__content .sx1 .tags { margin: 5.6vh 0 7vh; }
+.folder__content .sx1__stats { width: 34vw; padding-top: 2.6vh; }
+.folder__content .sx1__arch { left: 59vw; top: 25.5vh; width: 27.4vw; height: 65.8vh; margin: 0; aspect-ratio: auto; }
+.folder__content .sx1__gold { left: 80.8vw; top: 22vh; width: 8.6vw; }
+.folder__content .sx1__chili { left: 47.3vw; top: 63vh; width: 28vw; }
+
+/* StreetXO · página 2 (pantalla 7) */
+.folder__content .sx2 > .kicker { left: 3.7vw; top: 11.2vh; }
+.folder__content .sx2__title { left: 3.3vw; top: 14vh; font-size: 5.6vw; margin: 0; white-space: nowrap; }
+.folder__content .sx2__lobster { left: 73.8vw; top: 11.5vh; width: 23.6vw; }
+.folder__content .sx2__steps { left: 3.3vw; top: 35.6vh; width: 84vw; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4.3vw; }
+.folder__content .sx2__steps span { font-size: 1.5vw; }
+.folder__content .sx2__steps h4 { font-size: 2.25vw; margin: .3vh 0 2.6vh; }
+.folder__content .sx2__steps p { font-size: max(10px, 1.1vw); line-height: 1.6; }
+.folder__content .sx2__dafo { left: 3.3vw; top: 61.8vh; width: 88vw; padding-top: 3.6vh; display: block; }
+.folder__content .sx2__dafo ul { margin-top: 2.6vh; width: 65vw; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.6vw; }
+.folder__content .sx2__dafo h4 { font-size: 1.6vw; margin-bottom: 1.4vh; }
+.folder__content .sx2__dafo p:not(.kicker) { font-size: max(9px, 0.9vw); }
+.folder__content .sx2__dafo img { position: absolute; right: 0; top: 3.6vh; width: 21.5vw; height: 17.8vh; object-fit: cover; border-radius: .5vw; }
+
+/* Whisky DYC · página 1 (pantalla 8) */
+.folder__content .dyc1__intro { left: 3.3vw; top: 35.5vh; width: 34vw; gap: 0; }
+.folder__content .dyc1__title { font-size: 6.2vw; margin: 2.4vh 0 1.6vh; }
+.folder__content .dyc1__brand { font-size: 2.3vw; margin-bottom: 2.4vh; }
+.folder__content .dyc1 .tags { margin: 3.6vh 0 4.4vh; }
+.folder__content .dyc1__stats { width: 33vw; padding-top: 2.6vh; }
+.folder__content .dyc1__arch { left: 61.1vw; top: 34.6vh; width: 26.9vw; height: 62vh; margin: 0; aspect-ratio: auto; border-radius: 14vw 14vw .6vw .6vw; }
+.folder__content .dyc1__circle { left: 51.9vw; top: 75.6vh; width: 12.3vw; height: 12.3vw; margin: 0; }
+
+/* Whisky DYC · página 2 (pantalla 9) */
+.folder__content .dyc2 > .kicker { left: 3.7vw; top: 12.2vh; }
+.folder__content .dyc2__title { left: 3.5vw; top: 15.6vh; font-size: 7.1vw; margin: 0; }
+.folder__content .dyc2__text { left: 3.7vw; top: 28.6vh; width: 46vw; font-size: 1.16vw; }
+.folder__content .dyc2__media { left: 3.7vw; top: 42.5vh; width: 91vw; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.8vw; }
+.folder__content .dyc2__media img { aspect-ratio: auto; height: 25.8vh; border-radius: .5vw; }
+.folder__content .dyc2__media h4 { font-size: 1.75vw; margin: 3vh 0 1.4vh; }
+.folder__content .dyc2__media h4 span { font-size: 1.15vw; margin-right: 1.4vw; }
+.folder__content .dyc2__media p { font-size: max(9px, 0.82vw); }
+.folder__content .dyc2__quote { left: 3.7vw; top: 84vh; font-size: 1.8vw; }
+
+/* Cabecera clara cuando la página de fondo es oscura (StreetXO página 2) */
+.hero.on-dark { --head: var(--cream); --icon-in: var(--wine); }

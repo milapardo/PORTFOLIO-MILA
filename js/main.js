@@ -204,18 +204,28 @@ if (canvas) {
   }
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('a, button')) return;                // los iconos funcionan con normalidad
-    type();
+    if (e.target.closest('a, button')) return;                // los iconos y pestañas funcionan con normalidad
+    // En la portada vale cualquier clic; más abajo, solo un clic en el propio nombre
+    const onCover = !window.scrollFx || window.scrollFx.atCover();
+    if (onCover || e.target.closest('.hero__name')) type();
   });
 })();
 
 
 // ---------------------------------------------------------
-// Transición con el scroll: portada → carpetas
-//  1. «Graduada en Marketing» sube con el scroll hasta salir de la pantalla.
-//  2. El nombre se encoge hasta su sitio en la cabecera (arriba a la izquierda)
-//     y los iconos suben a la esquina superior derecha.
-//  3. Las carpetas entran desde abajo, una tras otra.
+// Recorrido con el scroll (todo ocurre en un escenario fijo)
+//
+//  Portada → índice (pantallas 1 y 2)
+//   · «Graduada en Marketing» sube al ritmo del scroll hasta salir.
+//   · El nombre se encoge hasta la cabecera y los iconos suben arriba a la derecha.
+//   · Las carpetas entran desde abajo, una tras otra.
+//
+//  Archivador (pantallas 3 a 9, solo en ordenador)
+//   · Al seguir bajando, cada carpeta sube y se abre; las ya vistas quedan
+//     apiladas arriba como pestañas y las que faltan esperan abajo.
+//   · Las carpetas con dos páginas pasan a la segunda tapando toda la pantalla.
+//   · Clic en una pestaña: el scroll viaja hasta esa carpeta.
+//  En móvil, tras el índice, los capítulos se leen uno debajo de otro.
 // ---------------------------------------------------------
 (() => {
   const scroller = document.querySelector('.scroller');
@@ -226,17 +236,79 @@ if (canvas) {
   const ghost = document.querySelector('.topbar-ghost');
   if (!scroller || !stage || !nameEl || !ghost) return;
 
-  // Palabras del nombre grande y su sitio final en la cabecera
   const words = [document.querySelector('.hero__line--italic'), ...document.querySelectorAll('.hero__name .word')];
   const targets = [...ghost.querySelectorAll('.g-word')];
   const folders = [...document.querySelectorAll('.folder')];
-
-  // Tramos del recorrido (0 = arriba del todo, 1 = final)
-  const NAME_END = 0.28;                  // el nombre termina de encogerse
-  const FOLDER_START = 0.26, FOLDER_STEP = 0.17, FOLDER_LEN = 0.24;
+  const chapters = [...document.querySelectorAll('.chapter')];
+  const chaptersBox = document.querySelector('.chapters');
+  const pagesOf = chapters.map((c) => c.querySelectorAll('.page').length);
+  const N = folders.length;
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // ---- Medidas (en "pantallas" de scroll) ----
+  const INTRO = 3;                       // portada → índice
+  const NAME_END = 0.28, FOLDER_START = 0.26, FOLDER_STEP = 0.17, FOLDER_LEN = 0.24;   // dentro de INTRO
+  const MOVE = 1.15, HOLD = 0.7;         // duración de cada cambio y pausa para leer
+
+  // Posiciones de la parte de arriba de cada pestaña (fracción del alto de pantalla)
+  const STACK = (j) => 0.043 + j * 0.056;            // apiladas arriba
+  const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;   // esperando abajo
+  const INDEX_BODY = [0.418, 0.504, 0.589, 0.675];   // cuerpo de cada carpeta en el índice (pantalla 2)
+  let th = 0.054;                                    // alto de la pestaña / alto de pantalla
+
+  // Estados del archivador: para cada carpeta, posición (y), página visible y opacidad del contenido
+  const stIndex = () => folders.map((_, j) => ({ y: INDEX_BODY[j] - th, page: 0, co: 0 }));
+  const stOpen = (k, page) => folders.map((_, j) => {
+    if (j < k) return { y: STACK(j), page: pagesOf[j] - 1, co: 0 };
+    if (j > k) return { y: DOCK(j), page: 0, co: 0 };
+    return { y: page ? -th - 0.02 : STACK(j), page, co: 1 };
+  });
+
+  // Línea de tiempo: [posición de scroll, estado]
+  let timeline = [], desktop = false, total = INTRO, geo = null;
+  function buildTimeline() {
+    timeline = [];
+    let t = INTRO;
+    timeline.push([t, stIndex()]); t += HOLD * 0.7;
+    timeline.push([t, stIndex()]);
+    folders.forEach((_, k) => {
+      for (let pg = 0; pg < pagesOf[k]; pg++) {
+        t += MOVE; timeline.push([t, stOpen(k, pg)]);
+        if (pg === 0) folders[k].dataset.scrollAt = t;   // a dónde viaja el clic en la pestaña
+        t += HOLD; timeline.push([t, stOpen(k, pg)]);
+      }
+    });
+    total = t;
+  }
+
+  function stateAt(s) {
+    if (s <= timeline[0][0]) return timeline[0][1];
+    for (let i = 1; i < timeline.length; i++) {
+      const [t1, b] = timeline[i];
+      if (s <= t1) {
+        const [t0, a] = timeline[i - 1];
+        const e = ease(clamp01((s - t0) / Math.max(1e-6, t1 - t0)));
+        return a.map((fa, j) => ({ y: lerp(fa.y, b[j].y, e), page: lerp(fa.page, b[j].page, e), co: lerp(fa.co, b[j].co, e) }));
+      }
+    }
+    return timeline[timeline.length - 1][1];
+  }
+
+  // ---- Modo ordenador / móvil ----
+  const mq = window.matchMedia('(min-width: 821px) and (min-height: 520px)');
+  function setMode() {
+    desktop = mq.matches;
+    chapters.forEach((c, i) => {
+      const box = desktop ? folders[i].querySelector('.folder__content') : chaptersBox;
+      if (c.parentElement !== box) box.appendChild(c);
+    });
+    buildTimeline();
+    scroller.style.height = `${((desktop ? total : INTRO) + 1) * 100}vh`;
+    measure();
+  }
 
   // Posición de un elemento dentro del escenario, sin contar transformaciones
   const offset = (el) => {
@@ -245,9 +317,11 @@ if (canvas) {
     return { x, y };
   };
 
-  let geo = null;
-
   function measure() {
+    const vh = stage.offsetHeight;
+    const tabEl = folders[0] && folders[0].querySelector('.folder__label');
+    th = tabEl ? tabEl.offsetHeight / vh : 0.054;
+    buildTimeline();
     const scale = parseFloat(getComputedStyle(ghost).fontSize) / parseFloat(getComputedStyle(nameEl).fontSize);
     const ghostY = offset(ghost).y, ghostH = ghost.offsetHeight;
     const moves = words.map((w, i) => {
@@ -255,21 +329,21 @@ if (canvas) {
       return { dx: b.x - a.x, dy: b.y - a.y };
     });
     const tagUp = tag ? -(offset(tag).y + tag.offsetHeight + 40) : 0;
-    let navDy = 0, navScale = 1;
-    if (social) {
-      const navTop = social.offsetTop, navH = social.offsetHeight;
-      navDy = (ghostY + ghostH / 2 - (navH * navScale) / 2) - navTop;
-    }
-    geo = { scale, moves, tagUp, navDy, navScale };
+    let navDy = 0;
+    if (social) navDy = (ghostY + ghostH / 2 - social.offsetHeight / 2) - social.offsetTop;
+    geo = { vh, scale, moves, tagUp, navDy };
     update();
   }
 
+  let lastS = 0;
   function update() {
     if (!geo) return;
-    const total = scroller.offsetHeight - stage.offsetHeight;
-    const p = clamp01(-scroller.getBoundingClientRect().top / Math.max(1, total));
+    const vh = geo.vh;
+    const s = Math.max(0, -scroller.getBoundingClientRect().top / vh);   // pantallas recorridas
+    lastS = s;
+    const p = clamp01(s / INTRO);
 
-    // 1. Texto vertical: sube al ritmo del scroll
+    // 1. Texto vertical
     if (tag) tag.style.translate = `0 ${(geo.tagUp * clamp01(p / NAME_END)).toFixed(1)}px`;
 
     // 2. Nombre e iconos
@@ -279,18 +353,47 @@ if (canvas) {
       w.style.translate = `${(geo.moves[i].dx * a).toFixed(1)}px ${(geo.moves[i].dy * a).toFixed(1)}px`;
       w.style.scale = sc.toFixed(4);
     });
-    nameEl.style.setProperty('--sa', (1 - a).toFixed(3));   // la sombra se va apagando
-    if (social) {
-      social.style.translate = `0 ${(geo.navDy * a).toFixed(1)}px`;
-      social.style.scale = (1 + (geo.navScale - 1) * a).toFixed(4);
-    }
+    nameEl.style.setProperty('--sa', (1 - a).toFixed(3));
+    if (social) social.style.translate = `0 ${(geo.navDy * a).toFixed(1)}px`;
 
-    // 3. Carpetas, una tras otra
+    // 3. Carpetas
+    const st = desktop && s > INTRO ? stateAt(s) : null;
+    const idx = stIndex();
+    let openK = -1, darkHead = false;
     folders.forEach((f, i) => {
-      const t = ease(clamp01((p - (FOLDER_START + i * FOLDER_STEP)) / FOLDER_LEN));
-      f.style.translate = `0 ${((1 - t) * 100).toFixed(2)}%`;
+      let y, page = 0, co = 0;
+      if (st) { ({ y, page, co } = st[i]); }
+      else {   // entrada desde abajo, una tras otra
+        const t = ease(clamp01((p - (FOLDER_START + i * FOLDER_STEP)) / FOLDER_LEN));
+        y = lerp(1.1, idx[i].y, t);
+      }
+      f.style.translate = `0 ${(y * vh).toFixed(1)}px`;
+      const content = f.querySelector('.folder__content');
+      if (content) {
+        content.style.translate = `0 ${(-(y + page) * vh).toFixed(1)}px`;
+        content.style.setProperty('--co', co.toFixed(3));
+        content.style.visibility = co > 0.01 ? 'visible' : 'hidden';
+      }
+      f.classList.toggle('is-open', co > 0.6);
+      if (co > 0.6) openK = i;
+      // cabecera clara sobre la segunda página granate (StreetXO)
+      if (co > 0.5 && page > 0.55 && f.dataset.dark === 'true') darkHead = true;
     });
+    stage.classList.toggle('on-dark', darkHead);
+    stage.classList.toggle('at-index', !desktop || (s > INTRO - 0.4 && s < INTRO + HOLD));
   }
+
+  // Clic en una pestaña: viaja hasta esa carpeta (en ordenador)
+  folders.forEach((f) => {
+    const go = (e) => {
+      if (!desktop) return;                    // en móvil el enlace baja al capítulo
+      e.preventDefault();
+      const top = scroller.offsetTop + parseFloat(f.dataset.scrollAt) * geo.vh + 2;
+      window.scrollTo({ top, behavior: 'smooth' });
+    };
+    f.querySelector('.folder__label').addEventListener('click', go);
+    f.querySelector('.folder__body').addEventListener('click', go);
+  });
 
   // Al acabar la animación de entrada se quita, para que no recorte el nombre al moverse
   document.querySelectorAll('.hero__line').forEach((l) => {
@@ -301,7 +404,8 @@ if (canvas) {
   window.addEventListener('scroll', () => {
     if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); }
   }, { passive: true });
+  mq.addEventListener('change', setMode);
 
-  window.scrollFx = { measure };
-  measure();
+  window.scrollFx = { measure, atCover: () => lastS < 0.15 };
+  setMode();
 })();

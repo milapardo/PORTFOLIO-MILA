@@ -60,6 +60,7 @@ html, body {
 
 .hero__content {
   position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: clamp(0.4rem, 1vw, 1.1rem);
@@ -85,6 +86,8 @@ html, body {
 /* Nombre */
 .hero__name {
   margin: 0;
+  color: var(--head, var(--wine));
+  transition: color 0.35s ease;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(3.4rem, 19vw, 21rem); /* main.js lo ajusta al ancho exacto */
@@ -133,13 +136,13 @@ html, body {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--y) - var(--tab-h));
-  bottom: -80px;                             /* sobra por abajo para que al rebotar no se vea el borde */
+  top: 0;
+  height: calc(100% + 80px);                 /* sobra por abajo para que al rebotar no se vea el borde */
   display: block;
   color: var(--t);
   text-decoration: none;
   pointer-events: none;                      /* solo reaccionan la pestaña y el cuerpo (ver abajo) */
-  translate: 0 100%;                         /* fuera de la pantalla hasta que se hace scroll */
+  translate: 0 110vh;                        /* fuera de la pantalla; js/main.js la coloca con el scroll */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     var(--c);
@@ -156,6 +159,9 @@ html, body {
 
 .folder__label {
   position: absolute;
+  z-index: 2;
+  color: inherit;
+  text-decoration: none;
   top: 0;
   left: calc(var(--x) - var(--tab-w) / 2);
   width: var(--tab-w);
@@ -173,8 +179,9 @@ html, body {
 
 /* Zonas que reaccionan al puntero: la pestaña y el cuerpo de la carpeta
    (no el hueco transparente a los lados de la pestaña) */
-.folder__label,
-.folder__body { pointer-events: auto; }
+.folder__label { pointer-events: auto; }
+.folder__body { pointer-events: none; }
+.at-index .folder__body { pointer-events: auto; }   /* en el índice, toda la franja lleva a la carpeta */
 .folder__body {
   position: absolute;
   left: 0; right: 0;
@@ -184,15 +191,15 @@ html, body {
 
 /* Rebote al pasar el puntero */
 @media (hover: hover) {
-  .folder:hover { animation: folder-bounce 0.85s ease-in-out; }
+  .folder:has(> .folder__label:hover),
+  .at-index .folder:has(> .folder__body:hover) { animation: folder-bounce 0.85s ease-in-out; }
 }
 @keyframes folder-bounce {
   0%, 100% { transform: translateY(0); }
   45%      { transform: translateY(-14px); }
 }
 
-.folder:focus-visible { outline: none; }
-.folder:focus-visible .folder__label { text-decoration: underline; text-underline-offset: 0.15em; }
+.folder__label:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 0.15em; }
 
 /* Iconos de contacto */
 .hero__social {
@@ -203,12 +210,12 @@ html, body {
   align-items: center;
   gap: clamp(0.75rem, 1.6vw, 1.5rem);
   transform-origin: 100% 0;
-  z-index: 2;
+  z-index: 5;
 }
 
 .hero__social a {
   display: block;
-  color: var(--wine);
+  color: var(--head, var(--wine));
   transition: transform 0.25s ease, color 0.25s ease;
 }
 .hero__social a:hover,
@@ -304,6 +311,6 @@ html, body, * {
   cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczMScgaGVpZ2h0PSczMycgdmlld0JveD0nLTcwIC03MCAxODIgMTk2Jz48cGF0aCBkPSdNMCAwUTU1IDIwIDEwNSA1MFE3NSA1MiA1NSA2M1E0NSA4NSA0MiAxMThRMTggNjAgMCAwWicgZmlsbD0nIzExMScgc3Ryb2tlPScjMTExJyBzdHJva2Utd2lkdGg9JzknIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") 12 12, default;
 }
 a, a *, button, button *, [role="button"], label, select, summary,
-.folder__label, .folder__label *, .folder__body {
+.folder__label, .folder__label *, .at-index .folder__body {
   cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczMScgaGVpZ2h0PSczMycgdmlld0JveD0nLTcwIC03MCAxODIgMTk2Jz48ZyBzdHJva2U9JyMxMTEnIHN0cm9rZS13aWR0aD0nOScgc3Ryb2tlLWxpbmVjYXA9J2J1dHQnIGZpbGw9J25vbmUnPjxwYXRoIGQ9J00tNDggLTUwTC0yMCAtMjInLz48cGF0aCBkPSdNOCAtNjJMLTMgLTI4Jy8+PHBhdGggZD0nTTUyIC0yOUwyNCAtNicvPjxwYXRoIGQ9J00tNjMgNkwtMjUgLTEnLz48cGF0aCBkPSdNLTQ1IDQzTC0xMiAyNCcvPjwvZz48cGF0aCBkPSdNMCAwUTU1IDIwIDEwNSA1MFE3NSA1MiA1NSA2M1E0NSA4NSA0MiAxMThRMTggNjAgMCAwWicgZmlsbD0nIzExMScgc3Ryb2tlPScjMTExJyBzdHJva2Utd2lkdGg9JzknIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") 12 12, pointer;
 }
