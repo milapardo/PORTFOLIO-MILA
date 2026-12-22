@@ -167,7 +167,9 @@
 .folder__content .stats { gap: 1.6vw; }
 
 /* About me (pantalla 3) */
-.folder__content .about__vline { display: block; left: 3.3vw; top: 12vh; bottom: 12vh; width: 1px; background: rgba(245,244,223,.55); }
+/* La línea va de borde a borde: arriba la recorta el propio borde de la carpeta
+   y abajo queda debajo de las pestañas de las otras carpetas */
+.folder__content .about__vline { display: block; left: 3.3vw; top: 0; bottom: 0; width: 1px; background: rgba(245,244,223,.55); }
 .folder__content .about__hline { display: block; left: 0; right: 0; top: 43.3vh; height: 1px; background: rgba(245,244,223,.55); }
 .folder__content .about__photo { left: 3.4vw; top: 23vh; width: 28vw; margin: 0; padding: 1.5vw; z-index: 1; rotate: 3.5deg; box-shadow: 0 1.2vw 2.4vw rgba(0,0,0,.35); }
 .folder__content .about__photo > img:first-child { aspect-ratio: auto; height: 46vh; object-position: center bottom; }
