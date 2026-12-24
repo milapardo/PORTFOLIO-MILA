@@ -12,7 +12,7 @@ js/main.js        Animaciones, puntos magnéticos y recorrido con el scroll
 js/peluche.js     Pinza de peluche en About me (pelo WebGL que se aparta con el puntero)
 js/tresjolie.js   Très Jolie: tarjetas en 3D con brillo
 js/efectos.js     En todas las carpetas: cifras que cuentan y títulos imantados
-js/streetxo.js    STREETXO: guindillas que giran despacio y se pueden arrastrar (vuelven a su sitio)
+js/streetxo.js    STREETXO: guindillas que flotan con el puntero y se pueden arrastrar
 img/              Fotos y renders de los proyectos
 disenos/          Prototipos de cada pantalla
 ```
@@ -32,7 +32,7 @@ Abre `index.html` en el navegador.
 
 3. **About me**: foto con una pinza de peluche (el pelo se aparta al pasar el puntero), presentación y soft skills (las letras del título se apartan del puntero como un imán; al pasar el puntero por cada habilidad, cambia a cursiva con una línea fina).
 4. **Très Jolie** (2 páginas): marca de joyería impresa en 3D, paleta, isotipo y productos (tarjetas que se inclinan en 3D con brillo dorado); resultados que cuentan desde cero, campañas y público objetivo.
-5. **StreetXO Dubái** (2 páginas): plan de marketing turístico (las guindillas giran despacio sobre sí mismas; se pueden arrastrar y al soltarlas vuelven a su sitio); estrategia (el paso bajo el puntero queda en foco) y DAFO.
+5. **StreetXO Dubái** (2 páginas): plan de marketing turístico (las guindillas flotan con el puntero y se pueden coger y arrastrar); estrategia (el paso bajo el puntero queda en foco) y DAFO.
 6. **Whisky DYC** (2 páginas): análisis de comunicación; campaña «FeDYC Navidad».
 
 En ordenador, las carpetas se abren solo con un clic en su pestaña: la carpeta sube, las anteriores

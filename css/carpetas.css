@@ -256,7 +256,7 @@
 .folder__content .sx1__stats { width: 34vw; padding-top: 2.6vh; }
 .folder__content .sx1__arch { left: 59vw; top: 25.5vh; width: 27.4vw; height: 65.8vh; margin: 0; aspect-ratio: auto; }
 .folder__content .sx1__gold { left: 80.8vw; top: 22vh; width: 8.6vw; }
-.folder__content .sx1__chili { left: 50vw; top: 62vh; width: 26vw; }
+.folder__content .sx1__chili { left: 47.3vw; top: 63vh; width: 28vw; }
 
 /* StreetXO · página 2 (pantalla 7) */
 .folder__content .sx2 > .kicker { left: 3.7vw; top: 11.2vh; }
@@ -399,20 +399,16 @@
 
 /* ---------- STREETXO · interacciones (js/streetxo.js) ---------- */
 
-/* Guindillas: giran muy despacio sobre sí mismas, se pueden coger y arrastrar
-   y vuelven solas a su sitio al soltarlas */
+/* Guindillas: flotan con el puntero y se pueden coger y arrastrar */
 .folder__content .page .sx-pepper {
   pointer-events: auto;
   touch-action: none;
   user-select: none;
   -webkit-user-drag: none;
-  will-change: translate, rotate;
+  will-change: transform;
   transition: filter .3s ease;
   z-index: 2;
-  animation: sx-spin 70s linear infinite;
 }
-.folder__content .page .sx1__chili { animation-duration: 95s; animation-direction: reverse; }
-@keyframes sx-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
 .folder__content .page .sx-pepper.is-dragging { filter: drop-shadow(0 1.4vw 1.4vw rgba(0, 0, 0, .35)); z-index: 3; }
 
 /* Estrategia: el paso bajo el puntero queda nítido y los otros se atenúan */
