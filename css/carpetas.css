@@ -396,3 +396,26 @@
 
 /* 4. Cifras que cuentan desde cero */
 .chapter .stats strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- STREETXO · interacciones (js/streetxo.js) ---------- */
+
+/* Guindillas: flotan con el puntero y se pueden coger y arrastrar */
+.folder__content .page .sx-pepper {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  transition: filter .3s ease;
+  z-index: 2;
+}
+.folder__content .page .sx-pepper.is-dragging { filter: drop-shadow(0 1.4vw 1.4vw rgba(0, 0, 0, .35)); z-index: 3; }
+
+/* Estrategia: el paso bajo el puntero queda nítido y los otros se atenúan */
+.folder__content .sx2__steps li { transition: opacity .45s ease, filter .45s ease; }
+.folder__content .sx2__steps li span { display: inline-block; transform-origin: left bottom; transition: transform .45s cubic-bezier(.2,.7,.2,1), color .45s ease; }
+@media (hover: hover) {
+  .folder__content .sx2__steps:hover li { opacity: .38; filter: blur(.5px); }
+  .folder__content .sx2__steps li:hover { opacity: 1; filter: none; }
+  .folder__content .sx2__steps li:hover span { transform: scale(1.45); color: var(--sx-pink); }
+}

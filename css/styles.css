@@ -319,6 +319,6 @@ html, body, * {
   cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczMScgaGVpZ2h0PSczMycgdmlld0JveD0nLTcwIC03MCAxODIgMTk2Jz48cGF0aCBkPSdNMCAwUTU1IDIwIDEwNSA1MFE3NSA1MiA1NSA2M1E0NSA4NSA0MiAxMThRMTggNjAgMCAwWicgZmlsbD0nIzExMScgc3Ryb2tlPScjMTExJyBzdHJva2Utd2lkdGg9JzknIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") 12 12, default;
 }
 a, a *, button, button *, [role="button"], label, select, summary,
-.folder__label, .folder__label *, .at-index .folder__body {
+.folder__label, .folder__label *, .at-index .folder__body, .sx-pepper {
   cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczMScgaGVpZ2h0PSczMycgdmlld0JveD0nLTcwIC03MCAxODIgMTk2Jz48ZyBzdHJva2U9JyMxMTEnIHN0cm9rZS13aWR0aD0nOScgc3Ryb2tlLWxpbmVjYXA9J2J1dHQnIGZpbGw9J25vbmUnPjxwYXRoIGQ9J00tNDggLTUwTC0yMCAtMjInLz48cGF0aCBkPSdNOCAtNjJMLTMgLTI4Jy8+PHBhdGggZD0nTTUyIC0yOUwyNCAtNicvPjxwYXRoIGQ9J00tNjMgNkwtMjUgLTEnLz48cGF0aCBkPSdNLTQ1IDQzTC0xMiAyNCcvPjwvZz48cGF0aCBkPSdNMCAwUTU1IDIwIDEwNSA1MFE3NSA1MiA1NSA2M1E0NSA4NSA0MiAxMThRMTggNjAgMCAwWicgZmlsbD0nIzExMScgc3Ryb2tlPScjMTExJyBzdHJva2Utd2lkdGg9JzknIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") 12 12, pointer;
 }

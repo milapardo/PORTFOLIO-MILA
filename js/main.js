@@ -265,8 +265,8 @@ if (canvas) {
   const HOLD_AFTER = 450, HOLD_MAX = 3500;   // ms
   let holdUntil = 0, holdStart = 0, holdDir = 0;   // -1: tras cerrar subiendo · +1: tras pasar a la siguiente
   // Al final de una carpeta, seguir bajando abre la siguiente sin salir
-  const NEXT_DOWN = 0.1;      // cuánto hay que bajar pasado el final (pantallas)
-  const NEXT_ROOM = 0.35;     // recorrido extra que se deja al final para poder hacerlo
+  const NEXT_ROOM = 0.15;     // un poco de recorrido extra al final
+  let lastWheel = 0;
 
   const STACK = (j) => 0.043 + j * 0.056;            // pestañas apiladas arriba
   const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;    // pestañas esperando abajo
@@ -412,12 +412,6 @@ if (canvas) {
       closeFolder();
       holdDir = -1; holdStart = performance.now(); holdUntil = holdStart + HOLD_AFTER;
     }
-    // Al final de la carpeta, seguir bajando abre la siguiente
-    if (desktop && openK >= 0 && openK < N - 1 && !tween && !holdUntil &&
-        sTarget > INTRO + (pagesOf[openK] - 1) * PAGE_LEN + NEXT_DOWN) {
-      openFolder(openK + 1);
-      holdDir = 1; holdStart = performance.now(); holdUntil = holdStart + HOLD_AFTER;
-    }
     // Tras el cambio, el impulso de la rueda no arrastra más allá
     if (holdUntil && t < holdUntil) {
       if (holdDir < 0 && openK < 0 && sTarget < INTRO) { jumpTo(INTRO); sTarget = INTRO; }
@@ -474,6 +468,17 @@ if (canvas) {
   window.addEventListener('scroll', wake, { passive: true });
   // mientras siga llegando impulso de la rueda tras cerrar, se alarga el freno (con un máximo)
   window.addEventListener('wheel', (e) => {
+    const now = performance.now(), gap = now - lastWheel;
+    lastWheel = now;
+    // Al final de una carpeta, un gesto NUEVO hacia abajo (tras una pausa) abre la siguiente.
+    // Un mismo gesto largo nunca se salta páginas: se para al final.
+    if (desktop && openK >= 0 && openK < N - 1 && !tween && !holdUntil && e.deltaY > 0 && gap > 260 &&
+        readScroll() >= INTRO + (pagesOf[openK] - 1) * PAGE_LEN - 0.01) {
+      openFolder(openK + 1);
+      holdDir = 1; holdStart = now; holdUntil = now + HOLD_AFTER;
+      wake();
+      return;
+    }
     if (holdUntil && e.deltaY * holdDir > 0) holdUntil = Math.min(holdStart + HOLD_MAX, performance.now() + HOLD_AFTER);
   }, { passive: true });
   mq.addEventListener('change', setMode);
