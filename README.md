@@ -41,3 +41,4 @@ Para cerrarla y volver al índice: la X que aparece al final de cada carpeta (ab
 Todo el movimiento ligado al scroll va suavizado con inercia. En móvil, los proyectos se leen uno debajo de otro.
 
 En todas las carpetas, las cifras cuentan desde cero al llegar a ellas (los años, desde 1900) y las letras de los títulos se apartan del puntero como un imán.
+- STREETXO, página 2: el bogavante gira 360° sobre sí mismo como un objeto en 3D (cara delante, cara detrás y un canto hecho con capas oscuras; la luz baja un poco cuando se pone de perfil).

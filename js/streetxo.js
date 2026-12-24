@@ -124,3 +124,23 @@
   }
   function wake() { if (!raf) raf = requestAnimationFrame(step); }
 })();
+
+// ---------------------------------------------------------
+// STREETXO · bogavante en 3D
+//  Gira sobre sí mismo como un objeto con grosor: una cara delante, otra
+//  detrás y varias capas oscuras en medio que forman el canto.
+// ---------------------------------------------------------
+(() => {
+  const spin = document.querySelector('.lob3d__spin');
+  if (!spin) return;
+  const LAYERS = 22;                       // capas del canto
+  const add = (src, cls, z) => {
+    const img = document.createElement('img');
+    img.src = src; img.alt = ''; img.draggable = false; img.className = cls;
+    img.style.setProperty('--z', z);
+    spin.appendChild(img);
+  };
+  for (let i = 0; i < LAYERS; i++) add(spin.dataset.edge, 'lob3d__edge', (i / (LAYERS - 1)) * 2 - 1);
+  add(spin.dataset.src, 'lob3d__face', 1);   // delante
+  add(spin.dataset.src, 'lob3d__face', -1);  // detrás
+})();
