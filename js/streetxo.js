@@ -1,23 +1,15 @@
 // ---------------------------------------------------------
 // STREETXO · guindillas
-//  · Flotan en profundidad: al mover el puntero por la página, la roja y la
-//    dorada se desplazan un poco en sentidos opuestos.
+//  · Quietas en su sitio, giran sobre sí mismas muy despacio (CSS).
 //  · Se pueden coger y arrastrar con el puntero (solo por la propia guindilla,
-//    no por su hueco transparente). Al cerrar la carpeta vuelven a su sitio.
+//    no por su hueco transparente). Al soltarlas, vuelven a su sitio con un
+//    pequeño rebote.
 // ---------------------------------------------------------
 (() => {
-  const peppers = [...document.querySelectorAll('.sx-pepper')];
-  if (!peppers.length) return;
-  const page = peppers[0].closest('.page');
-
-  const P = peppers.map((el, i) => ({
-    el,
-    depth: i === 0 ? 1 : -1.3,          // dorada hacia un lado, roja hacia el otro y algo más
-    px: 0, py: 0, tpx: 0, tpy: 0,       // parallax actual y objetivo
-    dx: 0, dy: 0,                       // desplazamiento por arrastre
-    rot: 0, trot: 0, sc: 1, tsc: 1,
-    drag: null, alpha: null,
+  const P = [...document.querySelectorAll('.sx-pepper')].map((el) => ({
+    el, dx: 0, dy: 0, vx: 0, vy: 0, sc: 1, tsc: 1, drag: null, alpha: null,
   }));
+  if (!P.length) return;
 
   // Mapa de opacidad para coger solo por la guindilla
   P.forEach((p) => {
@@ -32,85 +24,74 @@
     };
     if (p.el.complete && p.el.naturalWidth) read(); else p.el.addEventListener('load', read);
   });
+  // ¿El puntero está sobre la guindilla? (se deshace el giro para mirar en la imagen)
   const solidAt = (p, e) => {
     if (!p.alpha) return true;
     const r = p.el.getBoundingClientRect();
-    // deshacer el giro de la imagen no hace falta: el margen de error es pequeño
-    const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+    const w = p.el.offsetWidth, h = p.el.offsetHeight;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const m = new DOMMatrix(getComputedStyle(p.el).rotate === 'none' ? undefined : `rotate(${getComputedStyle(p.el).rotate})`);
+    const inv = m.inverse();
+    const q = inv.transformPoint(new DOMPoint(e.clientX - cx, e.clientY - cy));
+    const u = q.x / w + 0.5, v = q.y / h + 0.5;
     if (u < 0 || v < 0 || u > 1 || v > 1) return false;
     const x = Math.floor(u * p.alpha.w), y = Math.floor(v * p.alpha.h);
     let best = 0;
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {   // un poco de margen alrededor
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
       const xx = Math.min(p.alpha.w - 1, Math.max(0, x + i)), yy = Math.min(p.alpha.h - 1, Math.max(0, y + j));
       best = Math.max(best, p.alpha.d[(yy * p.alpha.w + xx) * 4 + 3]);
     }
     return best > 40;
   };
 
-  // Parallax con el puntero
-  window.addEventListener('pointermove', (e) => {
-    const k = Math.min(innerWidth, innerHeight) * 0.022;            // recorrido máximo
-    const u = e.clientX / innerWidth - 0.5, v = e.clientY / innerHeight - 0.5;
-    P.forEach((p) => { p.tpx = u * k * p.depth * 2; p.tpy = v * k * p.depth * 2; });
-    wake();
-  }, { passive: true });
-
-  // Arrastrar
   P.forEach((p) => {
     p.el.addEventListener('dragstart', (e) => e.preventDefault());
     p.el.addEventListener('pointerdown', (e) => {
       if (!solidAt(p, e)) return;
       e.preventDefault();
       p.el.setPointerCapture(e.pointerId);
-      p.drag = { id: e.pointerId, sx: e.clientX - p.dx, sy: e.clientY - p.dy, lx: e.clientX };
+      p.drag = { id: e.pointerId, sx: e.clientX - p.dx, sy: e.clientY - p.dy };
       p.el.classList.add('is-dragging');
       p.tsc = 1.06;
       wake();
     });
     p.el.addEventListener('pointermove', (e) => {
       if (!p.drag || e.pointerId !== p.drag.id) {
-        // fuera de un arrastre: el puntero con rayitas solo encima de la guindilla
-        p.el.style.cursor = solidAt(p, e) ? '' : 'inherit';
+        p.el.style.cursor = solidAt(p, e) ? '' : 'inherit';   // rayitas solo encima de la guindilla
         return;
       }
       p.dx = e.clientX - p.drag.sx;
       p.dy = e.clientY - p.drag.sy;
-      p.trot = Math.max(-14, Math.min(14, (e.clientX - p.drag.lx) * 0.8));   // se inclina al moverla
-      p.drag.lx = e.clientX;
+      p.vx = p.vy = 0;
       wake();
     });
     const end = (e) => {
       if (!p.drag || e.pointerId !== p.drag.id) return;
       p.drag = null;
       p.el.classList.remove('is-dragging');
-      p.tsc = 1; p.trot = 0;
-      wake();
+      p.tsc = 1;
+      wake();                              // vuelve a su sitio (muelle en step)
     };
     p.el.addEventListener('pointerup', end);
     p.el.addEventListener('pointercancel', end);
   });
-
-  // Al cerrar la carpeta, vuelven a su sitio
-  const folder = () => page && page.closest('.folder');
-  let wasOpen = false;
-  setInterval(() => {
-    const f = folder();
-    const open = !!f && f.classList.contains('is-open');
-    if (!open && wasOpen) { P.forEach((p) => { p.dx = p.dy = 0; }); wake(); }
-    wasOpen = open;
-  }, 300);
 
   let raf = 0;
   function step() {
     raf = 0;
     let moving = false;
     P.forEach((p) => {
-      const k = 0.12;
-      p.px += (p.tpx - p.px) * k; p.py += (p.tpy - p.py) * k;
-      p.rot += (p.trot - p.rot) * 0.15; p.sc += (p.tsc - p.sc) * 0.2;
-      if (!p.drag) p.trot *= 0.85;
-      p.el.style.transform = `translate(${(p.dx + p.px).toFixed(1)}px, ${(p.dy + p.py).toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc.toFixed(3)})`;
-      if (Math.abs(p.tpx - p.px) + Math.abs(p.tpy - p.py) + Math.abs(p.trot - p.rot) + Math.abs(p.tsc - p.sc) > 0.05 || Math.abs(p.trot) > 0.05) moving = true;
+      if (!p.drag) {                       // muelle de vuelta con un pequeño rebote
+        p.vx = (p.vx - p.dx * 0.09) * 0.8;
+        p.vy = (p.vy - p.dy * 0.09) * 0.8;
+        p.dx += p.vx; p.dy += p.vy;
+        if (Math.abs(p.dx) + Math.abs(p.dy) + Math.abs(p.vx) + Math.abs(p.vy) < 0.1) { p.dx = p.dy = p.vx = p.vy = 0; }
+        else moving = true;
+      } else moving = true;
+      p.sc += (p.tsc - p.sc) * 0.2;
+      if (Math.abs(p.tsc - p.sc) > 0.002) moving = true;
+      p.el.style.translate = `${p.dx.toFixed(1)}px ${p.dy.toFixed(1)}px`;
+      p.el.style.scale = p.sc.toFixed(3);
     });
     if (moving) wake();
   }
