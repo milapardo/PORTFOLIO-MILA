@@ -266,7 +266,10 @@ if (canvas) {
   let holdUntil = 0, holdStart = 0, holdDir = 0;   // -1: tras cerrar subiendo · +1: tras pasar a la siguiente
   // Al final de una carpeta, seguir bajando abre la siguiente sin salir
   const NEXT_ROOM = 0.15;     // un poco de recorrido extra al final
-  let lastWheel = 0;
+  let lastWheel = 0, lastAbs = 0, prevAbs = 0;
+  let gestStart = 0;          // cuándo empezó el gesto de rueda / trackpad actual
+  let arrivedAt = Infinity;   // cuándo llegó el scroll al final de la carpeta abierta
+  const endOf = (k) => INTRO + (pagesOf[k] - 1) * PAGE_LEN;
 
   const STACK = (j) => 0.043 + j * 0.056;            // pestañas apiladas arriba
   const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;    // pestañas esperando abajo
@@ -436,6 +439,7 @@ if (canvas) {
     openK = k;
     setHeight();
     jumpTo(INTRO);
+    arrivedAt = pagesOf[k] === 1 ? performance.now() : Infinity;   // con una sola página ya estás al final
     wake();
   }
   function closeFolder() {
@@ -465,21 +469,39 @@ if (canvas) {
     l.addEventListener('animationend', () => l.classList.add('is-in'));
   });
 
-  window.addEventListener('scroll', wake, { passive: true });
-  // mientras siga llegando impulso de la rueda tras cerrar, se alarga el freno (con un máximo)
+  window.addEventListener('scroll', () => {
+    // apunta el momento en que se llega al final de la carpeta abierta
+    const atEnd = desktop && openK >= 0 && readScroll() >= endOf(openK) - 0.01;
+    if (atEnd && arrivedAt === Infinity) arrivedAt = performance.now();
+    if (!atEnd) arrivedAt = Infinity;
+    wake();
+  }, { passive: true });
+
+  // Rueda y trackpad. Un gesto NUEVO hacia abajo empezado cuando ya estabas al
+  // final de una carpeta abre la siguiente. El mismo gesto que te ha llevado al
+  // final (y su inercia) nunca salta de carpeta, así no se pierde la página 2.
+  // Un gesto nuevo se reconoce por una pausa o, en trackpad, porque los
+  // movimientos vuelven a crecer mientras la inercia del anterior se apagaba.
   window.addEventListener('wheel', (e) => {
-    const now = performance.now(), gap = now - lastWheel;
-    lastWheel = now;
-    // Al final de una carpeta, un gesto NUEVO hacia abajo (tras una pausa) abre la siguiente.
-    // Un mismo gesto largo nunca se salta páginas: se para al final.
-    if (desktop && openK >= 0 && openK < N - 1 && !tween && !holdUntil && e.deltaY > 0 && gap > 260 &&
-        readScroll() >= INTRO + (pagesOf[openK] - 1) * PAGE_LEN - 0.01) {
+    const now = performance.now(), gap = now - lastWheel, abs = Math.abs(e.deltaY);
+    const rising = abs >= lastAbs * 1.5 + 4 && lastAbs <= prevAbs && gap < 180;
+    const fresh = gap > 180 || rising;
+    if (fresh) gestStart = now;
+    prevAbs = lastAbs; lastAbs = abs; lastWheel = now;
+
+    // tras pasar de carpeta, la inercia se frena; un gesto nuevo te deja bajar ya
+    if (holdUntil && holdDir > 0 && fresh && now - holdStart > 120) holdUntil = 0;
+
+    if (desktop && openK >= 0 && openK < N - 1 && !tween && !holdUntil && e.deltaY > 0 &&
+        gestStart > arrivedAt && readScroll() >= endOf(openK) - 0.01 && sSmooth >= endOf(openK) - 0.3) {
       openFolder(openK + 1);
+      arrivedAt = Infinity;
       holdDir = 1; holdStart = now; holdUntil = now + HOLD_AFTER;
       wake();
       return;
     }
-    if (holdUntil && e.deltaY * holdDir > 0) holdUntil = Math.min(holdStart + HOLD_MAX, performance.now() + HOLD_AFTER);
+    // mientras siga llegando la inercia del mismo gesto, se alarga el freno (con un máximo)
+    if (holdUntil && !fresh && e.deltaY * holdDir > 0) holdUntil = Math.min(holdStart + HOLD_MAX, now + HOLD_AFTER);
   }, { passive: true });
   mq.addEventListener('change', setMode);
 
