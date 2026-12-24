@@ -143,4 +143,21 @@
   for (let i = 0; i < LAYERS; i++) add(spin.dataset.edge, 'lob3d__edge', (i / (LAYERS - 1)) * 2 - 1);
   // la cara de delante ya está en el HTML (se ve aunque falle el JS)
   add(spin.dataset.src, 'lob3d__face', -1);  // detrás
+
+  // Giro con JS (no con animación CSS): así se mueve en cualquier navegador
+  const faces = spin.querySelectorAll('.lob3d__face');
+  const TURN = 14;                                  // segundos por vuelta
+  let ang = 0, last = 0, on = true;
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { last = 0; requestAnimationFrame(tick); } })
+    .observe(spin.parentNode.parentNode);
+  function tick(t) {
+    if (!on) return;
+    if (last) ang = (ang + (t - last) / 1000 * 360 / TURN) % 360;
+    last = t;
+    spin.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
+    // luz: la cara se apaga un poco cuando se pone de perfil
+    const b = (1 - 0.28 * Math.abs(Math.sin(ang * Math.PI / 180))).toFixed(3);
+    faces.forEach(f => { f.style.filter = `brightness(${b})`; });
+    requestAnimationFrame(tick);
+  }
 })();

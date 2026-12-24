@@ -420,13 +420,8 @@
   .folder__content .sx2__steps li:hover span { transform: scale(1.45); color: var(--sx-pink); }
 }
 
-/* STREETXO · bogavante que gira en 3D */
+/* STREETXO · bogavante que gira en 3D (el giro lo mueve js/streetxo.js) */
 .folder__content .page .lob3d { height: calc(23.6vw * 557 / 769); perspective: 70vw; }
 .folder__content .lob3d__tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(8deg); }
-.folder__content .lob3d__spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: lob-spin 14s linear infinite; }
+.folder__content .lob3d__spin { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 .folder__content .lob3d__spin img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform: translateZ(calc(var(--z) * 0.45vw)); backface-visibility: visible; }
-.folder__content .lob3d__face { animation: lob-light 7s linear infinite; }
-@keyframes lob-spin { to { transform: rotateY(360deg); } }
-/* luz: la cara se apaga un poco cuando se pone de perfil */
-@keyframes lob-light { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(.72); } }
-@media (prefers-reduced-motion: reduce) { .folder__content .lob3d__spin, .folder__content .lob3d__face { animation: none; } }
