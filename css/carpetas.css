@@ -421,7 +421,7 @@
 }
 
 /* STREETXO · bogavante que gira en 3D */
-.folder__content .page .lob3d { aspect-ratio: 769 / 557; perspective: 70vw; }
+.folder__content .page .lob3d { height: calc(23.6vw * 557 / 769); perspective: 70vw; }
 .folder__content .lob3d__tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(8deg); }
 .folder__content .lob3d__spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: lob-spin 14s linear infinite; }
 .folder__content .lob3d__spin img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform: translateZ(calc(var(--z) * 0.45vw)); backface-visibility: visible; }
