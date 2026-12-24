@@ -3,7 +3,8 @@
 //  · Flotan en profundidad: al mover el puntero por la página, la roja y la
 //    dorada se desplazan un poco en sentidos opuestos.
 //  · Se pueden coger y arrastrar con el puntero (solo por la propia guindilla,
-//    no por su hueco transparente). Al cerrar la carpeta vuelven a su sitio.
+//    no por su hueco transparente). Dos segundos después de soltarlas vuelven
+//    solas a su sitio (y también al cerrar la carpeta).
 // ---------------------------------------------------------
 (() => {
   const peppers = [...document.querySelectorAll('.sx-pepper')];
@@ -16,7 +17,7 @@
     px: 0, py: 0, tpx: 0, tpy: 0,       // parallax actual y objetivo
     dx: 0, dy: 0,                       // desplazamiento por arrastre
     rot: 0, trot: 0, sc: 1, tsc: 1,
-    drag: null, alpha: null,
+    drag: null, alpha: null, timer: 0, returning: false,
   }));
 
   // Mapa de opacidad para coger solo por la guindilla
@@ -61,6 +62,7 @@
     p.el.addEventListener('pointerdown', (e) => {
       if (!solidAt(p, e)) return;
       e.preventDefault();
+      clearTimeout(p.timer); p.returning = false;     // si la vuelves a coger, no regresa
       p.el.setPointerCapture(e.pointerId);
       p.drag = { id: e.pointerId, sx: e.clientX - p.dx, sy: e.clientY - p.dy, lx: e.clientX };
       p.el.classList.add('is-dragging');
@@ -84,6 +86,8 @@
       p.drag = null;
       p.el.classList.remove('is-dragging');
       p.tsc = 1; p.trot = 0;
+      clearTimeout(p.timer);
+      p.timer = setTimeout(() => { p.returning = true; wake(); }, 2000);   // a los 2 s, de vuelta a su sitio
       wake();
     };
     p.el.addEventListener('pointerup', end);
@@ -108,9 +112,13 @@
       const k = 0.12;
       p.px += (p.tpx - p.px) * k; p.py += (p.tpy - p.py) * k;
       p.rot += (p.trot - p.rot) * 0.15; p.sc += (p.tsc - p.sc) * 0.2;
+      if (p.returning && !p.drag) {                    // vuelta suave a su sitio
+        p.dx += (0 - p.dx) * 0.07; p.dy += (0 - p.dy) * 0.07;
+        if (Math.abs(p.dx) + Math.abs(p.dy) < 0.3) { p.dx = p.dy = 0; p.returning = false; }
+      }
       if (!p.drag) p.trot *= 0.85;
       p.el.style.transform = `translate(${(p.dx + p.px).toFixed(1)}px, ${(p.dy + p.py).toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc.toFixed(3)})`;
-      if (Math.abs(p.tpx - p.px) + Math.abs(p.tpy - p.py) + Math.abs(p.trot - p.rot) + Math.abs(p.tsc - p.sc) > 0.05 || Math.abs(p.trot) > 0.05) moving = true;
+      if (p.returning || Math.abs(p.tpx - p.px) + Math.abs(p.tpy - p.py) + Math.abs(p.trot - p.rot) + Math.abs(p.tsc - p.sc) > 0.05 || Math.abs(p.trot) > 0.05) moving = true;
     });
     if (moving) wake();
   }
