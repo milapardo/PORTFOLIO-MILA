@@ -327,7 +327,9 @@
    · Al pasar el puntero por una habilidad, cambia a la cursiva serif y una
      línea fina se dibuja hacia la izquierda desde la palabra. */
 
-.about__skills .ch { display: inline-block; will-change: translate, rotate; }
+/* Títulos imantados (js/efectos.js): cada palabra se mantiene entera y cada letra se mueve sola */
+.mag .mag-word { display: inline-block; white-space: nowrap; }
+.mag .ch { display: inline-block; will-change: translate, rotate; }
 .folder__content .about__skills li {
   position: relative;
   line-height: 1.72vw;                      /* alto fijo: al cambiar de letra la lista no salta */
@@ -393,4 +395,4 @@
 
 
 /* 4. Cifras que cuentan desde cero */
-.folder__content .tj2__stats strong { font-variant-numeric: tabular-nums; }
+.chapter .stats strong { font-variant-numeric: tabular-nums; }
