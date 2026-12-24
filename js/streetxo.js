@@ -144,16 +144,54 @@
   // la cara de delante ya está en el HTML (se ve aunque falle el JS)
   add(spin.dataset.src, 'lob3d__face', -1);  // detrás
 
-  // Giro con JS (no con animación CSS): así se mueve en cualquier navegador
+  // Giro con JS (no con animación CSS): así se mueve en cualquier navegador.
+  // Si lo coges y lo arrastras, se queda en su sitio pero gira con el puntero;
+  // al soltarlo conserva el impulso y poco a poco vuelve a su giro lento.
   const faces = spin.querySelectorAll('.lob3d__face');
-  const TURN = 14;                                  // segundos por vuelta
-  let ang = 0, last = 0, on = true;
+  const box = spin.parentNode.parentNode;           // .lob3d
+  const BASE = 360 / 17.5;                          // grados por segundo (una vuelta cada 17,5 s)
+  const DEG_PER_PX = 0.6;                           // cuánto gira por cada píxel de arrastre
+  const MAX_VEL = 1600;                             // tope de velocidad tras el impulso
+  const CALM = 1.6;                                 // segundos que tarda en calmarse el impulso
+  let ang = 0, vel = BASE, last = 0, on = true;
+  let drag = null;                                  // { x, t, v } mientras se arrastra
+
+  box.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    box.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, t: performance.now(), v: 0 };
+    box.classList.add('is-dragging');
+  });
+  box.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const now = performance.now(), dt = Math.max(1, now - drag.t) / 1000;
+    const d = (e.clientX - drag.x) * DEG_PER_PX;
+    ang += d;
+    drag.v = drag.v * 0.6 + (d / dt) * 0.4;         // velocidad del puntero, suavizada
+    drag.x = e.clientX; drag.t = now;
+  });
+  const release = () => {
+    if (!drag) return;
+    const still = performance.now() - drag.t > 90;  // si lo sueltas quieto, no hay impulso
+    vel = still ? BASE : Math.max(-MAX_VEL, Math.min(MAX_VEL, drag.v));
+    drag = null;
+    box.classList.remove('is-dragging');
+  };
+  box.addEventListener('pointerup', release);
+  box.addEventListener('pointercancel', release);
+
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { last = 0; requestAnimationFrame(tick); } })
-    .observe(spin.parentNode.parentNode);
+    .observe(box);
   function tick(t) {
     if (!on) return;
-    if (last) ang = (ang + (t - last) / 1000 * 360 / TURN) % 360;
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
     last = t;
+    if (!drag) {
+      vel = BASE + (vel - BASE) * Math.exp(-dt / CALM);   // el impulso se va apagando
+      ang += vel * dt;
+    }
+    ang %= 360;
     spin.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
     // luz: la cara se apaga un poco cuando se pone de perfil
     const b = (1 - 0.28 * Math.abs(Math.sin(ang * Math.PI / 180))).toFixed(3);
