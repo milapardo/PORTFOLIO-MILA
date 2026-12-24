@@ -140,7 +140,7 @@
     img.style.setProperty('--z', z);
     spin.appendChild(img);
   };
-  for (let i = 0; i < LAYERS; i++) add(spin.dataset.edge, 'lob3d__edge', (i / (LAYERS - 1)) * 2 - 1);
+  for (let i = 0; i < LAYERS; i++) add(spin.dataset.edge, 'lob3d__edge', ((i / (LAYERS - 1)) * 2 - 1) * 0.9);   // el canto queda dentro, sin tapar las caras
   // la cara de delante ya está en el HTML (se ve aunque falle el JS)
   add(spin.dataset.src, 'lob3d__face', -1);  // detrás
 
