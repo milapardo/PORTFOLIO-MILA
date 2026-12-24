@@ -222,7 +222,8 @@ if (canvas) {
 //  Carpetas (pantallas 3 a 9, en ordenador), solo con clic
 //   · Clic en una pestaña: esa carpeta sube y se abre; las anteriores quedan
 //     apiladas arriba y las siguientes esperan abajo.
-//   · Dentro, el scroll pasa de la página 1 a la 2.
+//   · Dentro, el scroll pasa de la página 1 a la 2, y al llegar al final,
+//     seguir bajando abre la carpeta siguiente sin tener que salir.
 //   · Para cerrarla: la X que aparece al final de la información (abajo a la
 //     derecha), subir con el scroll por encima de su primera página, volver a
 //     hacer clic en su pestaña o la tecla Esc.
@@ -262,7 +263,10 @@ if (canvas) {
   // Tras cerrar subiendo, el impulso del scroll se queda en el índice en vez de
   // seguir hasta la portada: se frena mientras sigan llegando movimientos de rueda.
   const HOLD_AFTER = 450, HOLD_MAX = 3500;   // ms
-  let holdUntil = 0, holdStart = 0;
+  let holdUntil = 0, holdStart = 0, holdDir = 0;   // -1: tras cerrar subiendo · +1: tras pasar a la siguiente
+  // Al final de una carpeta, seguir bajando abre la siguiente sin salir
+  const NEXT_DOWN = 0.1;      // cuánto hay que bajar pasado el final (pantallas)
+  const NEXT_ROOM = 0.35;     // recorrido extra que se deja al final para poder hacerlo
 
   const STACK = (j) => 0.043 + j * 0.056;            // pestañas apiladas arriba
   const DOCK = (j) => 0.915 - (N - 1 - j) * 0.04;    // pestañas esperando abajo
@@ -297,7 +301,7 @@ if (canvas) {
   // ---- Modo ordenador / móvil ----
   const mq = window.matchMedia('(min-width: 821px) and (min-height: 520px)');
   function setHeight() {
-    const extra = desktop && openK >= 0 ? (pagesOf[openK] - 1) * PAGE_LEN + 0.15 : 0;
+    const extra = desktop && openK >= 0 ? (pagesOf[openK] - 1) * PAGE_LEN + (openK < N - 1 ? NEXT_ROOM : 0.15) : 0;
     scroller.style.height = `${(INTRO + extra + 1) * 100}vh`;
   }
   function setMode() {
@@ -404,12 +408,20 @@ if (canvas) {
     const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
     sTarget = readScroll();
     // Con una carpeta abierta, seguir subiendo por encima de su primera página la cierra
-    if (desktop && openK >= 0 && !tween && sTarget < INTRO - CLOSE_UP) {
+    if (desktop && openK >= 0 && !tween && !holdUntil && sTarget < INTRO - CLOSE_UP) {
       closeFolder();
-      holdStart = performance.now(); holdUntil = holdStart + HOLD_AFTER;
+      holdDir = -1; holdStart = performance.now(); holdUntil = holdStart + HOLD_AFTER;
     }
-    if (openK < 0 && holdUntil && t < holdUntil) {
-      if (sTarget < INTRO) { jumpTo(INTRO); sTarget = INTRO; }
+    // Al final de la carpeta, seguir bajando abre la siguiente
+    if (desktop && openK >= 0 && openK < N - 1 && !tween && !holdUntil &&
+        sTarget > INTRO + (pagesOf[openK] - 1) * PAGE_LEN + NEXT_DOWN) {
+      openFolder(openK + 1);
+      holdDir = 1; holdStart = performance.now(); holdUntil = holdStart + HOLD_AFTER;
+    }
+    // Tras el cambio, el impulso de la rueda no arrastra más allá
+    if (holdUntil && t < holdUntil) {
+      if (holdDir < 0 && openK < 0 && sTarget < INTRO) { jumpTo(INTRO); sTarget = INTRO; }
+      if (holdDir > 0 && sTarget > INTRO) { jumpTo(INTRO); sTarget = INTRO; }
     } else holdUntil = 0;
     sSmooth += (sTarget - sSmooth) * (1 - Math.exp(-SMOOTH * dt));
     if (Math.abs(sTarget - sSmooth) < 0.0004) sSmooth = sTarget;
@@ -462,7 +474,7 @@ if (canvas) {
   window.addEventListener('scroll', wake, { passive: true });
   // mientras siga llegando impulso de la rueda tras cerrar, se alarga el freno (con un máximo)
   window.addEventListener('wheel', (e) => {
-    if (holdUntil && e.deltaY < 0) holdUntil = Math.min(holdStart + HOLD_MAX, performance.now() + HOLD_AFTER);
+    if (holdUntil && e.deltaY * holdDir > 0) holdUntil = Math.min(holdStart + HOLD_MAX, performance.now() + HOLD_AFTER);
   }, { passive: true });
   mq.addEventListener('change', setMode);
 
