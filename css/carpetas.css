@@ -261,7 +261,10 @@
 /* StreetXO · página 2 (pantalla 7) */
 .folder__content .sx2 > .kicker { left: 3.7vw; top: 11.2vh; }
 .folder__content .sx2__title { left: 3.3vw; top: 14vh; font-size: 5.6vw; margin: 0; white-space: nowrap; }
-.folder__content .sx2__lobster { left: 73.8vw; top: 11.5vh; width: 23.6vw; }
+.folder__content .sx2__lobster {   /* +20 % (antes 23.6vw); limitado por el alto para no pisar los títulos 01·02·03 */
+  --lw: min(28.3vw, 39.8vh);
+  width: var(--lw); left: calc(85.6vw - var(--lw) / 2); top: calc(23.5vh - var(--lw) * 0.3622);
+}
 .folder__content .sx2__steps { left: 3.3vw; top: 35.6vh; width: 84vw; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4.3vw; }
 .folder__content .sx2__steps span { font-size: 1.5vw; }
 .folder__content .sx2__steps h4 { font-size: 2.25vw; margin: .3vh 0 2.6vh; }
@@ -421,7 +424,7 @@
 }
 
 /* STREETXO · bogavante que gira en 3D (el giro lo mueve js/streetxo.js) */
-.folder__content .page .lob3d { height: calc(23.6vw * 557 / 769); perspective: 70vw; pointer-events: auto; touch-action: none; user-select: none; }
+.folder__content .page .lob3d { height: calc(var(--lw) * 557 / 769); perspective: 70vw; pointer-events: auto; touch-action: none; user-select: none; }
 .folder__content .lob3d__tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(8deg); }
 .folder__content .lob3d__spin { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 .folder__content .lob3d__spin img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform: translateZ(calc(var(--z) * 0.45vw)); backface-visibility: visible; }
